@@ -18,6 +18,10 @@ const CASES =
 	{ name: 'Bewa, teen betiyan, saga bhai', text: 'مرحوم کی بیوہ، تین بیٹیاں، اور ایک سگا بھائی ہے', expect: { 'بیوی': '1/8', 'بیٹی 1': '2/9', 'سگا بھائی': '5/24' } },
 	{ name: 'Na-maloom rishta (sala)', text: 'ایک آدمی فوت ہوا، بیوی، ایک بیٹا، اور ایک سالا', expect: { 'بیوی': '1/8', 'بیٹا': '7/8' }, unknown: true },
 	{ name: 'Khala aur mamu (zawil arham)', text: 'ek aurat fout hui, ek khala aur ek mamu, walidain pehle fout', expect: { 'ماموں': '2/3', 'خالہ': '1/3' } },
+	{ name: 'Soteli walida waris nahi, asal walida nahi banti', text: 'ek aadmi fout hua. waris: biwi, ek beta, ek baap shareek bhai, soteli walida zinda. walid pehle fout', expect: { 'بیوی': '1/8', 'بیٹا': '7/8' } },
+	{ name: 'Sotela baap (Urdu) aur ma shareek bhai', text: 'ایک عورت فوت ہوئی، شوہر، ایک ماں شریک بھائی، سوتیلے والد زندہ، والدہ پہلے فوت', expect: { 'شوہر': '1/2', 'ماں شریک بھائی': '1/2' } },
+	{ name: 'Walid aur walida pehle fout (dono)', text: 'ek aadmi fout hua. ek beti, ek baap shareek bhai. walid aur walida pehle fout', expect: { 'بیٹی': '1/2', 'باپ شریک بھائی': '1/2' } },
+	{ name: 'Father and mother died before (English)', text: 'A man died. Heirs: one daughter, one paternal half-brother. Father and mother died before.', expect: { 'بیٹی': '1/2', 'باپ شریک بھائی': '1/2' } },
 	{ name: 'Shafi\'i maslak + dada aur bhai', text: 'ek mard fout hua, shafi maslak. dada zinda, do sagay bhai, walid pehle fout ho gaye', expect: { 'دادا': '1/3', 'سگا بھائی 1': '1/3' } },
 ];
 

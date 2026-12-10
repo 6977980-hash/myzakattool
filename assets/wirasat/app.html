@@ -1036,7 +1036,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   // Rows for section 7: rel, label, max, sub-label.
   var OTHERS = [
     ['g', tr('دادا دادی، نانا نانی', 'Grandparents')], ['dada', tr('دادا', 'Paternal grandfather (dada)'), 1], ['dadi', tr('دادی', 'Paternal grandmother (dadi)'), 1], ['nana', tr('نانا', 'Maternal grandfather (nana)'), 1], ['nani', tr('نانی', 'Maternal grandmother (nani)'), 1],
-    ['g', tr('بہن بھائی', 'Brothers and sisters')], ['brother', tr('سگے بھائی', 'Full brothers'), 9], ['sister', tr('سگی بہنیں', 'Full sisters'), 9], ['pbrother', tr('باپ شریک بھائی', 'Paternal half-brothers'), 9], ['psister', tr('باپ شریک بہنیں', 'Paternal half-sisters'), 9], ['mbrother', tr('ماں شریک بھائی', 'Maternal half-brothers'), 9], ['msister', tr('ماں شریک بہنیں', 'Maternal half-sisters'), 9],
+    ['g', tr('بہن بھائی', 'Brothers and sisters')], ['brother', tr('سگے بھائی', 'Full brothers'), 9], ['sister', tr('سگی بہنیں', 'Full sisters'), 9], ['pbrother', tr('باپ شریک بھائی', 'Paternal half-brothers'), 9, tr('والد کی دوسری بیوی (سوتیلی والدہ) سے۔ سوتیلی والدہ خود وارث نہیں، صرف شجرے میں دکھائی جائیں گی', "From the father's other wife (step-mother). She is not an heir herself; she is only shown in the family tree")], ['psister', tr('باپ شریک بہنیں', 'Paternal half-sisters'), 9], ['mbrother', tr('ماں شریک بھائی', 'Maternal half-brothers'), 9, tr('والدہ کے دوسرے شوہر (سوتیلے والد) سے۔ سوتیلے والد خود وارث نہیں، صرف شجرے میں دکھائے جائیں گے', "From the mother's other husband (step-father). He is not an heir himself; he is only shown in the family tree")], ['msister', tr('ماں شریک بہنیں', 'Maternal half-sisters'), 9],
     ['g', tr('چچا، پھوپھی، ماموں، خالہ', 'Uncles and aunts')], ['chacha', tr('چچا / تایا', "Father's brothers (chacha, taya)"), 9], ['phuphi', tr('پھوپھیاں', "Father's sisters (phuphi)"), 9], ['mamu', tr('ماموں', "Mother's brothers (mamu)"), 9], ['khala', tr('خالائیں', "Mother's sisters (khala)"), 9]
   ];
   var KS = tr('بیٹے', 'Sons'), KD = tr('بیٹیاں', 'Daughters');
@@ -1268,7 +1268,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     OTHERS.forEach(function (r) {
       if (r[0] === 'g') { h += '<div class="group">' + r[1] + '</div>'; return; }
       if (of(r[0]).length) any = true;
-      h += countRow(r[0], r[1], r[2]);
+      h += countRow(r[0], r[1], r[2], r[3]);
     });
     $('others').innerHTML = h;
     if (any) $('moreBox').open = true;
@@ -1579,6 +1579,30 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     }
     return '<div class="node ' + (cls || '') + ' ' + shape + '" data-node="' + p.id + '"><div class="shape">' + body + '</div>' + amt + '</div>';
   }
+  // Step-parents are drawn, never counted: the father's other wife over the paternal half-brothers and sisters, the mother's
+  // other husband over the maternal ones. Neither is an heir of the deceased in any school (affinity is not a cause of
+  // inheritance), so they are not people of the form and the engine never sees them.
+  function steps() {
+    var has = function (rels) { return st.people.some(function (p) { return !p.parent && rels.indexOf(p.rel) >= 0; }); };
+    return { m: has(['pbrother', 'psister']), f: has(['mbrother', 'msister']) };
+  }
+  var STEP = {
+    m: { id: 'stepm', nm: tr('سوتیلی والدہ', 'Step-mother'), rl: tr('والد کی دوسری بیوی', "Father's other wife"), shape: 'leaf',
+      why: tr('سوتیلی ماں وارث نہیں؛ باپ شریک بہن بھائیوں کی والدہ', 'A step-mother is not an heir; mother of the paternal half-siblings') },
+    f: { id: 'stepf', nm: tr('سوتیلے والد', 'Step-father'), rl: tr('والدہ کے دوسرے شوہر', "Mother's other husband"), shape: '',
+      why: tr('سوتیلا باپ وارث نہیں؛ ماں شریک بہن بھائیوں کے والد', 'A step-father is not an heir; father of the maternal half-siblings') }
+  };
+  function stepNode(k) {
+    var x = STEP[k];
+    return '<div class="node via ' + x.shape + '" data-node="' + x.id + '"><div class="shape"><div class="nm sm">' + esc(x.nm) + '</div><div class="rl">' + esc(x.rl) + '</div><div class="nos">' + tr('حصہ نہیں بنتا', 'No share') + '</div></div>' +
+      '<div class="amt"><span class="pc">' + esc(x.why) + '</span></div></div>';
+  }
+  function stepNote() {
+    var sp = steps(), out = [];
+    if (sp.m) out.push('<li><b>' + esc(STEP.m.nm) + '</b>: <span class="why">' + esc(tr('والد کی دوسری بیوی، باپ شریک بہن بھائیوں کی والدہ۔ سوتیلی ماں چھ مسالک میں سے کسی میں سوتیلی اولاد کی وارث نہیں (وراثت نسب، نکاح یا ولاء سے ہے، سسرالی رشتے سے نہیں)؛ وہ صرف شجرے میں دکھائی گئی ہیں۔ باپ شریک بہن بھائیوں کا حصہ ان کی والدہ کی وجہ سے نہیں بدلتا۔', "The father's other wife, mother of the paternal half-brothers and sisters. A step-mother inherits from a step-child in none of the six schools (inheritance comes from kinship, marriage or wala, not from in-law ties); she is shown in the tree only. The half-siblings' shares do not change because of her.")) + '</span></li>');
+    if (sp.f) out.push('<li><b>' + esc(STEP.f.nm) + '</b>: <span class="why">' + esc(tr('والدہ کے دوسرے شوہر، ماں شریک بہن بھائیوں کے والد۔ سوتیلا باپ کسی مسلک میں سوتیلی اولاد کا وارث نہیں؛ وہ صرف شجرے میں دکھائے گئے ہیں۔', "The mother's other husband, father of the maternal half-brothers and sisters. A step-father inherits from a step-child in no school; he is shown in the tree only.")) + '</span></li>');
+    return out.join('');
+  }
   // Only heirs who get a share are drawn; a parent who died first stays as a dashed link when their children inherit.
   function tree(r, id) {
     var P = st.people;
@@ -1589,23 +1613,25 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var pick = function (rels) { return P.filter(function (p) { return !p.parent && rels.indexOf(p.rel) >= 0; }).sort(function (a, b) { return rels.indexOf(a.rel) - rels.indexOf(b.rel); }); };
     var gp = pick(['dada', 'dadi', 'nana', 'nani']);
     var top = pick(['father', 'mother']);
-    var sibs = pick(['brother', 'sister', 'pbrother', 'psister', 'mbrother', 'msister']);
+    // Half-brothers and sisters stand under their own parents: the paternal ones on the father's side, the maternal ones on the mother's.
+    var sibs = pick(['brother', 'sister']), psibs = pick(['pbrother', 'psister']), msibs = pick(['mbrother', 'msister']);
+    var sp2 = steps();
     var pat = pick(['chacha', 'phuphi']), mat = pick(['mamu', 'khala']);
     var sp = pick(['husband', 'wife']);
     var ch = pick(['son', 'daughter']);
     // Children under their own parent's side: grandchildren under the children, nephews and cousins under the siblings and uncles.
     var under = function (parents) { return P.filter(function (p) { return p.parent && parents.indexOf(byId(p.parent)) >= 0; }).sort(function (a, b) { return parents.indexOf(byId(a.parent)) - parents.indexOf(byId(b.parent)); }); };
-    var low = under(ch), sibLow = under(sibs), patLow = under(pat);
+    var low = under(ch), sibLow = under(sibs), psibLow = under(psibs), msibLow = under(msibs), patLow = under(pat);
     function nodes(list) { return list.map(function (p) { return node(r, p, via(p) ? 'via' : ''); }).join(''); }
     function row(x) { return '<div class="trow">' + x + '</div>'; }
     var h = '<div class="treebox"><div class="tree" id="' + id + '"><svg class="links" aria-hidden="true"></svg>' + treeHead();
     if (gp.length) h += row(nodes(gp));
-    if (top.length) h += row(nodes(top));
+    if (top.length) h += row((sp2.m ? stepNode('m') : '') + nodes(top) + (sp2.f ? stepNode('f') : ''));
     // Side by side, so no family's lines cross another's: the father's brothers and sisters on the father's side (right),
     // then the deceased with spouse, children and grandchildren, then brothers and sisters, then the mother's side (left).
     var own = row(selfNode() + nodes(sp)) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
     var blk = function (a, b) { return a.length ? '<div class="blk">' + row(nodes(a)) + (b && b.length ? row(nodes(b)) : '') + '</div>' : ''; };
-    if (sibs.length || pat.length || mat.length) h += '<div class="trow split">' + blk(pat, patLow) + '<div class="blk">' + own + '</div>' + blk(sibs, sibLow) + blk(mat) + '</div>';
+    if (sibs.length || psibs.length || msibs.length || pat.length || mat.length) h += '<div class="trow split">' + blk(pat, patLow) + blk(psibs, psibLow) + '<div class="blk">' + own + '</div>' + blk(sibs, sibLow) + blk(msibs, msibLow) + blk(mat) + '</div>';
     else h += own;
     return h + '<p class="legend">' + tr('— — ڈیش والے خانے: جن کا حصہ نہیں بنتا (وجہ خانے کے نیچے)', '— — Dashed boxes: no share (the reason is under the box)') + '</p></div></div>';
   }
@@ -1641,6 +1667,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     PAIR.mother = PAIR.father; PAIR.dadi = PAIR.dada; PAIR.nani = PAIR.nana;
     // Uncles and aunts hang from their own parent's line: chacha and phuphi beside the father, mamu and khala beside the mother.
     var SIDE = { chacha: 'father', phuphi: 'father', mamu: 'mother', khala: 'mother' };
+    // A step-parent and the parent: a double line between them, and from its middle one line down to each of their children.
+    var HALF = { pbrother: ['father', 'stepm'], psister: ['father', 'stepm'], mbrother: ['mother', 'stepf'], msister: ['mother', 'stepf'] };
+    ['stepm', 'stepf'].forEach(function (k) {
+      var S = pt(k), P0 = of(k === 'stepm' ? 'father' : 'mother')[0], A = P0 && pt(P0.id);
+      if (S && A) dbl('M' + Math.min(A.r, S.r) + ' ' + A.mid + ' H' + Math.max(A.l, S.l));
+    });
     st.people.forEach(function (p) {
       var me = pt(p.id);
       if (!me) return;
@@ -1665,6 +1697,9 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
           dbl('M' + sx + ' ' + self.top + ' V' + yb + ' H' + far.x);
         }
         dbl('M' + me.x + ' ' + yb + ' V' + me.top);
+      } else if (HALF[p.rel] && pt(HALF[p.rel][1]) && of(HALF[p.rel][0])[0] && pt(of(HALF[p.rel][0])[0].id)) {
+        var HA = pt(of(HALF[p.rel][0])[0].id), HB = pt(HALF[p.rel][1]), hx = (Math.min(HA.r, HB.r) + Math.max(HA.l, HB.l)) / 2;
+        paths.push('<path d="M' + hx + ' ' + HA.mid + ' V' + lo(me) + ' H' + me.x + ' V' + me.top + '"></path>');
       } else if (SIDE[p.rel] && of(SIDE[p.rel])[0] && pt(of(SIDE[p.rel])[0].id)) {
         var S = pt(of(SIDE[p.rel])[0].id), ys = SIDE[p.rel] === 'father' ? hi(S) : lo(S);
         paths.push('<path d="M' + S.x + ' ' + S.top + ' V' + ys + ' H' + me.x + ' V' + me.top + '"></path>');
@@ -1804,12 +1839,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   var ST = EN ? { alive: 'alive', before: 'died before', after: 'died after' } : { alive: 'زندہ', before: 'پہلے فوت شدہ', after: 'بعد میں فوت شدہ' };
   var SIBS = ['brother', 'sister', 'pbrother', 'psister', 'mbrother', 'msister'];
   function noShare(r) {
-    var list = st.people.filter(function (p) { return !heir(r, p); });
-    if (!list.length) return '';
+    var list = st.people.filter(function (p) { return !heir(r, p); }), sn = stepNote();
+    if (!list.length && !sn) return '';
     return '<h2 class="sub">' + tr('جن کا حصہ نہیں بنتا (قانون کے مطابق وارث نہیں)', 'No share (not heirs in this case)') + '</h2><ul class="none">' + list.map(function (p) {
       var why = noWhy(r, p);
       return '<li><b>' + esc(label(p)) + '</b>: <span class="why">' + esc(why) + '</span></li>';
-    }).join('') + '</ul>';
+    }).join('') + sn + '</ul>';
   }
   function notes(r) {
     var n = (r.notes || []).map(function (k) { return U['n_' + k]; }).filter(Boolean);
@@ -2044,10 +2079,16 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     function w(src) { return '(?<!' + L + ')(?:' + src + ')(?!' + L + ')'; }
     var NUMS = { 'ایک': 1, 'اک': 1, 'دو': 2, 'تین': 3, 'چار': 4, 'پانچ': 5, 'چھ': 6, 'چھے': 6, 'سات': 7, 'آٹھ': 8, 'نو': 9, 'دس': 10, 'گیارہ': 11, 'بارہ': 12,
       ek: 1, aik: 1, ik: 1, one: 1, do: 2, two: 2, teen: 3, tin: 3, three: 3, char: 4, chaar: 4, four: 4, panch: 5, paanch: 5, five: 5, chay: 6, chhe: 6, che: 6, six: 6, saat: 7, sat: 7, seven: 7, aath: 8, ath: 8, eight: 8, nau: 9, nine: 9, das: 10, dus: 10, ten: 10 };
+    var SOT = 'soteli|sotaili|soteeli|sotili|sotely|sauteli|sautaili|sotelee';
+    var STEPM = 'سوتیلی والدہ|سوتیلی ماں|سوتیلی اماں|سوتیلی امی|(?:' + SOT + ') (?:walida|waalida|maa|maan|ammi|amma|ama)|step[- ]?mothers?|stepmother';
+    var STEPF = 'سوتیلے والد|سوتیلا والد|سوتیلا باپ|سوتیلے باپ|سوتیلے ابو|(?:sotele|soteley|sotelay|sotela|sotaile|sotaila|sautele|sautela) (?:walid|waalid|baap|bap|abba|abbu|abu)|step[- ]?fathers?|stepfather';
     var NUMRE = new RegExp(w('\\d+|' + Object.keys(NUMS).join('|')), 'giu');
     // [rel, pattern, plural pattern]. Longer, more exact names come first; a matched span is blanked so
     // "ماں" inside "ماں شریک بھائی" is not counted again.
     var RELS = [
+      // A step-parent is read so that it is not taken for the real mother or father; it is never counted (not an heir).
+      ['stepmother', STEPM, ''],
+      ['stepfather', STEPF, ''],
       ['mbrother', 'اخیافی بھائی|اخیافی بھائیوں|ماں شریک بھائی|ماں جائے بھائی|akhyafi bhai|akhiyafi bhai|akhyafi bhaiyon|maa shareek bhai|maan shareek bhai|ma shareek bhai|maternal half[- ]brothers?|uterine brothers?', 'بھائیوں|bhaiyon|brothers'],
       ['msister', 'اخیافی بہن|اخیافی بہنیں|اخیافی بہنوں|ماں شریک بہن|ماں شریک بہنیں|akhyafi behn|akhyafi behan|akhiyafi behn|akhyafi behnen|akhyafi behnain|maa shareek behn|maa shareek behan|maan shareek behn|maternal half[- ]sisters?|uterine sisters?', 'بہنیں|بہنوں|behnen|behnain|behne|sisters'],
       ['pbrother', 'علاتی بھائی|علاتی بھائیوں|باپ شریک بھائی|allati bhai|alati bhai|baap shareek bhai|bap shareek bhai|paternal half[- ]brothers?|consanguine brothers?', 'بھائیوں|bhaiyon|brothers'],
@@ -2088,6 +2129,10 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var MAS = new RegExp(w('مرد|آدمی|شخص|متوفی|مرحوم|لڑکا فوت|mard|aadmi|admi|shakhs|shaks|man|male|person'), 'iu');
     var NOKIDS = new RegExp(w('اولاد نہیں|اولاد کوئی نہیں|کوئی اولاد نہیں|بے اولاد|لاولد|لا ولد|بچے نہیں|aulad nahi|aulad nahin|olad nahi|olad ni|aulad ni|koi aulad nahi|be aulad|la walad|lawalad|bache nahi|no children|childless'), 'iu');
     var PARENTS = new RegExp(w('والدین|ماں باپ|walidain|waldain|maa baap|parents'), 'iu');
+    // "والد اور والدہ پہلے فوت" / "father and mother died before": one clause about both, before "and" splits it.
+    var PF = 'والد|باپ|ابو|ابا|walid|waalid|baap|bap|abbu|abba|abu|father', PM = 'والدہ|ماں|امی|اماں|walida|waalida|maa|maan|ammi|amma|mother', AND = '\\s+(?:اور|aur|or|and|&)\\s+';
+    var PAIR2 = new RegExp(w('(?:' + PF + ')' + AND + '(?:' + PM + ')|(?:' + PM + ')' + AND + '(?:' + PF + ')'), 'giu');
+    var STEPRE = [[new RegExp(w(STEPM), 'giu'), ' stepmother '], [new RegExp(w(STEPF), 'giu'), ' stepfather ']];
     var MADHAB = [['hanafi', 'حنفی|احناف|hanafi|hanfi'], ['shafii', 'شافعی|shafi|shafii|shafai'], ['maliki', 'مالکی|maliki'], ['hanbali', 'حنبلی|hanbali|humbli'], ['ahlehadith', 'اہل حدیث|اہلِ حدیث|ahle hadees|ahl e hadith|ahle hadith|ahl-e-hadith|wahabi'], ['jafari', 'جعفری|شیعہ|اہل تشیع|jafari|jafria|shia|shiah']]
       .map(function (m) { return [m[0], new RegExp(w(m[1]), 'iu')]; });
     // Money (F2): "Rs 20 lakh", "20 lakh rupay", "60 lakh", "1 lakh 60 hazar", "PKR 1,60,000", "tarka 160000".
@@ -2118,7 +2163,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     function numOf(tok) { var n = parseInt(tok, 10); return isFinite(n) ? n : NUMS[tok.toLowerCase()] || 0; }
 
     function parse(text) {
-      var out = { sex: '', madhab: '', counts: {}, status: {}, groups: {}, kids: false, notes: [], warn: [], unknown: [], seen: [], assets: {} };
+      var out = { sex: '', madhab: '', counts: {}, status: {}, groups: {}, kids: false, notes: [], warn: [], unknown: [], seen: [], assets: {}, steps: {} };
       // Told by a child or relative ("my father died ... my mother"): the relations are then the writer's, not the deceased's (F3).
       if (FIRST.test(String(text || ''))) out.warn.push(tr('سوال "میرے / میری" کے ساتھ لکھا ہے۔ رشتے متوفی کے حساب سے ہونے چاہییں: مثلاً "میرے والد فوت ہوئے، میری والدہ" کا مطلب ہے متوفی کی بیوی، اور "میرے بھائی" متوفی کے بیٹے۔ نیچے فارم ضرور چیک کریں۔', 'The question is written as "my ...". The relatives must be the deceased\'s: for example "my father died ... my mother" means the deceased\'s wife, and "my brothers" are the deceased\'s sons. Check the form below carefully.'));
       var t = digits(String(text || '')).replace(/[‌‏‎]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک');
@@ -2131,6 +2176,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if ((m = TOLA.exec(t))) { if (/چاندی|silver|chandi/i.test(m[2] || '')) out.assets.silver = m[1]; else out.assets.gold = m[1]; t = t.replace(m[0], ' '); }
       MADHAB.forEach(function (x) { var mm = x[1].exec(t); if (mm && !out.madhab) { out.madhab = x[0]; t = t.replace(mm[0], ' '); } });
 
+      STEPRE.forEach(function (x) { t = t.replace(x[0], x[1]); });
+      t = t.replace(PAIR2, ' walidain ');
       var lastBefore = '';
       var clauses = t.split(/[\n\r،,۔;؛*•●▪◦|]+|\s[-–]\s|(?<!\p{L})(?:اور|aur|or|and)(?!\p{L})|\.(?!\d)/u).map(function (c) { return c.replace(/[():"'«»؟?!]+/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
       clauses.forEach(function (c, ci) {
@@ -2158,6 +2205,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         var leftKids = LEFTKIDS.test(low) && !DIED.test(low);
         found.forEach(function (f, i) {
           hit = true;
+          if (f.rel === 'stepmother' || f.rel === 'stepfather') {
+            var sm = f.rel === 'stepmother';
+            if (!out.steps[f.rel]) out.notes.push(sm ? tr('سوتیلی والدہ وارث نہیں، اس لیے فارم میں شامل نہیں کیں۔ باپ شریک بہن بھائی لکھے ہوں تو وہ شجرے میں ان کی والدہ کے طور پر خود دکھائی جائیں گی', 'A step-mother is not an heir, so she is not added to the form. When paternal half-brothers or sisters are entered she is shown in the tree as their mother')
+              : tr('سوتیلے والد وارث نہیں، اس لیے فارم میں شامل نہیں کیے۔ ماں شریک بہن بھائی لکھے ہوں تو وہ شجرے میں ان کے والد کے طور پر خود دکھائے جائیں گے', 'A step-father is not an heir, so he is not added to the form. When maternal half-brothers or sisters are entered he is shown in the tree as their father'));
+            out.steps[f.rel] = true;
+            return;
+          }
           if (leftKids && lastBefore && (f.rel === 'son' || f.rel === 'daughter')) {
             var nr = lastBefore === 'son' ? (f.rel === 'son' ? 'grandson' : 'granddaughter') : (f.rel === 'son' ? 'dson' : 'ddaughter');
             out.notes.push(tr('«' + c + '»: ان کو پہلے فوت ' + (lastBefore === 'son' ? 'بیٹے' : 'بیٹی') + ' کی اولاد مانا گیا؛ غلط ہو تو فارم میں درست کریں', '"' + c + '": taken as the children of the ' + lastBefore + ' who died before; correct it in the form if not'));
