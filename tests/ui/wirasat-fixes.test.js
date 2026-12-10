@@ -174,3 +174,27 @@ test("F13: a question does not replace the user's own form without asking", asyn
 	assert.equal(await f.isVisible('#askYes'), true, 'asks after hand edits');
 	await ctx.close();
 });
+
+test('Step-parents: drawn in the tree over the half-siblings and listed as not heirs, never counted', async () => {
+	const { ctx, f, errors } = await open();
+	await f.fill('#askText', 'ek aurat fout hui. shohar, ek saga bhai, ek maa shareek bhai, ek baap shareek behn. walid aur walida pehle fout');
+	await f.click('#askGo');
+	await f.click('#go');
+	await f.waitForSelector('#resultSec:not([hidden])');
+	assert.equal(await f.$$eval('#tree [data-node="stepm"]', (e) => e.length), 1, 'step-mother over the paternal half-sister');
+	assert.equal(await f.$$eval('#tree [data-node="stepf"]', (e) => e.length), 1, 'step-father over the maternal half-brother');
+	assert.equal(await f.$$eval('#tree [data-node="stepm"].via', (e) => e.length), 1, 'dashed: no share');
+	const none = await f.textContent('ul.none');
+	assert.ok(none.includes('سوتیلی والدہ') && none.includes('سوتیلے والد'), 'both in the no-share list');
+	const r = byName(await rows(f));
+	assert.equal(r['سوتیلی والدہ'], undefined, 'not a row of the share table');
+	assert.ok((await f.textContent('#summary')).includes('شوہر1'));
+	await f.click('#clear');
+	await f.fill('#askText', 'ek aadmi fout hua, biwi aur ek saga bhai');
+	await f.click('#askGo');
+	await f.click('#go');
+	await f.waitForSelector('#resultSec:not([hidden])');
+	assert.equal(await f.$$eval('#tree [data-node^="step"]', (e) => e.length), 0, 'no half-siblings, no step-parent');
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});
