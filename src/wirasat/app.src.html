@@ -111,8 +111,11 @@ details.more[open] > summary { margin-bottom: 6px; }
 .tree svg path.dbl2 { stroke: var(--surface); stroke-width: 1.6; }
 .trow { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
 .trow.start { justify-content: flex-start; }
-/* The deceased's own family (spouses, children, grandchildren) on the right, brothers, sisters, uncles and aunts with their children on the left, so no line crosses another family's. */
-.trow.split { justify-content: center; gap: 44px; }
+.trow.end { justify-content: flex-end; }
+/* Columns, each family under its own parents (father's side, paternal half-siblings, the deceased's own family, maternal half-siblings, mother's side), so no line crosses another family's. */
+.tgrid { display: grid; column-gap: 28px; row-gap: 34px; justify-content: center; align-items: start; }
+.tcell { display: grid; justify-items: center; align-content: start; }
+.tcell > .trow { justify-self: stretch; }
 .blk { display: grid; gap: 34px; align-content: start; }
 .thead { text-align: center; display: grid; gap: 6px; }
 .tree h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; }
@@ -346,7 +349,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function blank() {
     return { madhab: 'hanafi', sex: 'm', name: '', view: 'law', shown: false,
       assets: { cash: { on: true, amount: '' }, land: { on: false, kanal: '', marla: '', foot: '', ft: '272.25', value: '', build: '' }, gold: { on: false, tola: '' }, silver: { on: false, tola: '' } },
-      debts: '', will: '', people: [{ id: 'p1', rel: 'father', name: '', status: 'before' }, { id: 'p2', rel: 'mother', name: '', status: 'before' }], seq: 2 };
+      debts: '', will: '', step: { m: '', f: '' }, people: [{ id: 'p1', rel: 'father', name: '', status: 'before' }, { id: 'p2', rel: 'mother', name: '', status: 'before' }], seq: 2 };
   }
   var st;
   try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { st = null; }
@@ -542,6 +545,10 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if (r[0] === 'g') { h += '<div class="group">' + r[1] + '</div>'; return; }
       if (of(r[0]).length) any = true;
       h += countRow(r[0], r[1], r[2], r[3]);
+      // The step-parent's name, for the tree only, once there are half-siblings through them.
+      var sk = r[0] === 'psister' ? 'm' : r[0] === 'msister' ? 'f' : '';
+      if (sk && steps()[sk]) h += '<div class="row"><label class="f">' + esc(STEP[sk].nm + tr(' کا نام (اختیاری، صرف شجرے کے لیے)', "'s name (optional, for the tree only)")) +
+        '<input class="in" maxlength="40" data-stepname="' + sk + '" value="' + esc(stepName(sk)) + '" placeholder="' + esc(tr('نام (اختیاری)', 'Name (optional)')) + '"></label></div>';
     });
     $('others').innerHTML = h;
     if (any) $('moreBox').open = true;
@@ -573,6 +580,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     if (again2) again2.focus({ preventScroll: true });
   });
   form.addEventListener('input', function (e) {
+    var sk = e.target.dataset.stepname;
+    if (sk) { st.step = st.step || { m: '', f: '' }; st.step[sk] = e.target.value.slice(0, 40); changed(); return; }
     var id = e.target.dataset.name;
     if (!id) return;
     var p = byId(id);
@@ -865,15 +874,16 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     f: { id: 'stepf', nm: tr('سوتیلے والد', 'Step-father'), rl: tr('والدہ کے دوسرے شوہر', "Mother's other husband"), shape: '',
       why: tr('سوتیلا باپ وارث نہیں؛ ماں شریک بہن بھائیوں کے والد', 'A step-father is not an heir; father of the maternal half-siblings') }
   };
+  function stepName(k) { return (st.step && st.step[k]) || ''; }
   function stepNode(k) {
-    var x = STEP[k];
-    return '<div class="node via ' + x.shape + '" data-node="' + x.id + '"><div class="shape"><div class="nm sm">' + esc(x.nm) + '</div><div class="rl">' + esc(x.rl) + '</div><div class="nos">' + tr('حصہ نہیں بنتا', 'No share') + '</div></div>' +
+    var x = STEP[k], n = stepName(k);
+    return '<div class="node via ' + x.shape + '" data-node="' + x.id + '"><div class="shape"><div class="nm ' + (n.length > 14 ? 'xs' : 'sm') + '">' + esc(n || x.nm) + '</div><div class="rl">' + esc(n ? x.nm + tr('، ', ', ') + x.rl : x.rl) + '</div><div class="nos">' + tr('حصہ نہیں بنتا', 'No share') + '</div></div>' +
       '<div class="amt"><span class="pc">' + esc(x.why) + '</span></div></div>';
   }
   function stepNote() {
     var sp = steps(), out = [];
-    if (sp.m) out.push('<li><b>' + esc(STEP.m.nm) + '</b>: <span class="why">' + esc(tr('والد کی دوسری بیوی، باپ شریک بہن بھائیوں کی والدہ۔ سوتیلی ماں چھ مسالک میں سے کسی میں سوتیلی اولاد کی وارث نہیں (وراثت نسب، نکاح یا ولاء سے ہے، سسرالی رشتے سے نہیں)؛ وہ صرف شجرے میں دکھائی گئی ہیں۔ باپ شریک بہن بھائیوں کا حصہ ان کی والدہ کی وجہ سے نہیں بدلتا۔', "The father's other wife, mother of the paternal half-brothers and sisters. A step-mother inherits from a step-child in none of the six schools (inheritance comes from kinship, marriage or wala, not from in-law ties); she is shown in the tree only. The half-siblings' shares do not change because of her.")) + '</span></li>');
-    if (sp.f) out.push('<li><b>' + esc(STEP.f.nm) + '</b>: <span class="why">' + esc(tr('والدہ کے دوسرے شوہر، ماں شریک بہن بھائیوں کے والد۔ سوتیلا باپ کسی مسلک میں سوتیلی اولاد کا وارث نہیں؛ وہ صرف شجرے میں دکھائے گئے ہیں۔', "The mother's other husband, father of the maternal half-brothers and sisters. A step-father inherits from a step-child in no school; he is shown in the tree only.")) + '</span></li>');
+    if (sp.m) out.push('<li><b>' + esc(stepName('m') ? stepName('m') + ' (' + STEP.m.nm + ')' : STEP.m.nm) + '</b>: <span class="why">' + esc(tr('والد کی دوسری بیوی، باپ شریک بہن بھائیوں کی والدہ۔ سوتیلی ماں چھ مسالک میں سے کسی میں سوتیلی اولاد کی وارث نہیں (وراثت نسب، نکاح یا ولاء سے ہے، سسرالی رشتے سے نہیں)؛ وہ صرف شجرے میں دکھائی گئی ہیں۔ باپ شریک بہن بھائیوں کا حصہ ان کی والدہ کی وجہ سے نہیں بدلتا۔', "The father's other wife, mother of the paternal half-brothers and sisters. A step-mother inherits from a step-child in none of the six schools (inheritance comes from kinship, marriage or wala, not from in-law ties); she is shown in the tree only. The half-siblings' shares do not change because of her.")) + '</span></li>');
+    if (sp.f) out.push('<li><b>' + esc(stepName('f') ? stepName('f') + ' (' + STEP.f.nm + ')' : STEP.f.nm) + '</b>: <span class="why">' + esc(tr('والدہ کے دوسرے شوہر، ماں شریک بہن بھائیوں کے والد۔ سوتیلا باپ کسی مسلک میں سوتیلی اولاد کا وارث نہیں؛ وہ صرف شجرے میں دکھائے گئے ہیں۔', "The mother's other husband, father of the maternal half-brothers and sisters. A step-father inherits from a step-child in no school; he is shown in the tree only.")) + '</span></li>');
     return out.join('');
   }
   // Only heirs who get a share are drawn; a parent who died first stays as a dashed link when their children inherit.
@@ -898,14 +908,31 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     function nodes(list) { return list.map(function (p) { return node(r, p, via(p) ? 'via' : ''); }).join(''); }
     function row(x) { return '<div class="trow">' + x + '</div>'; }
     var h = '<div class="treebox"><div class="tree" id="' + id + '"><svg class="links" aria-hidden="true"></svg>' + treeHead();
-    if (gp.length) h += row(nodes(gp));
-    if (top.length) h += row((sp2.m ? stepNode('m') : '') + nodes(top) + (sp2.f ? stepNode('f') : ''));
-    // Side by side, so no family's lines cross another's: the father's brothers and sisters on the father's side (right),
-    // then the deceased with spouse, children and grandchildren, then brothers and sisters, then the mother's side (left).
-    var own = row(selfNode() + nodes(sp)) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
+    // The deceased stands in the row of their own full brothers and sisters (after them), spouse beside, children below;
+    // nephews and nieces and the deceased's children share the next row, each under their own parent.
+    var kids2 = sibLow.concat(ch);
+    var own = row(nodes(sibs) + selfNode() + nodes(sp)) + (kids2.length ? row(nodes(kids2)) : '') + (low.length ? row(nodes(low)) : '');
     var blk = function (a, b) { return a.length ? '<div class="blk">' + row(nodes(a)) + (b && b.length ? row(nodes(b)) : '') + '</div>' : ''; };
-    if (sibs.length || psibs.length || msibs.length || pat.length || mat.length) h += '<div class="trow split">' + blk(pat, patLow) + blk(psibs, psibLow) + '<div class="blk">' + own + '</div>' + blk(sibs, sibLow) + blk(msibs, msibLow) + blk(mat) + '</div>';
-    else h += own;
+    if (!(psibs.length || msibs.length || pat.length || mat.length)) {
+      if (gp.length) h += row(nodes(gp));
+      if (top.length) h += row(nodes(top));
+      h += own;
+    } else {
+      // Columns, so every family stands under its own parents and no family's lines cross another's: the father's brothers
+      // and sisters, the paternal half-siblings under the father's other wife, the deceased's own family under the father and
+      // mother (grandparents above them), the maternal half-siblings under the mother's other husband, the mother's side.
+      var C = [];
+      if (pat.length) C.push(['', '', blk(pat, patLow)]);
+      if (psibs.length) C.push(['', sp2.m ? row(stepNode('m')) : '', blk(psibs, psibLow)]);
+      // The parents lean toward the one step-parent drawn, so their marriage line stays short.
+      var lean = psibs.length && !msibs.length ? ' start' : msibs.length && !psibs.length ? ' end' : '';
+      var rowL = function (x) { return '<div class="trow' + lean + '">' + x + '</div>'; };
+      C.push([gp.length ? rowL(nodes(gp)) : '', top.length ? rowL(nodes(top)) : '', '<div class="blk">' + own + '</div>']);
+      if (msibs.length) C.push(['', sp2.f ? row(stepNode('f')) : '', blk(msibs, msibLow)]);
+      if (mat.length) C.push(['', '', blk(mat)]);
+      var cell = function (i) { return C.map(function (c) { return '<div class="tcell">' + c[i] + '</div>'; }).join(''); };
+      h += '<div class="tgrid" style="grid-template-columns:repeat(' + C.length + ',auto)">' + (gp.length ? cell(0) : '') + cell(1) + cell(2) + '</div>';
+    }
     return h + '<p class="legend">' + tr('— — ڈیش والے خانے: جن کا حصہ نہیں بنتا (وجہ خانے کے نیچے)', '— — Dashed boxes: no share (the reason is under the box)') + '</p></div></div>';
   }
   // Patwari style heading; ولدیت، قوم، موضع، تحصیل، ضلع are left blank to be written by hand on the print.
@@ -933,7 +960,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     // Line heights above a row, so two families' lines never run along each other: the father's side and the
     // deceased's parents higher, the mother's side and the wives lower.
     function hi(K) { return K.top - 22; }
-    function lo(K) { return K.top - 8; }
+    function lo(K) { return K.top - 10; }
     var self = pt('self');
     var spouses = st.people.filter(function (p) { return !p.parent && (p.rel === 'wife' || p.rel === 'husband'); }).map(function (p) { return pt(p.id); }).filter(Boolean);
     var PAIR = { father: ['father', 'mother', 'self'], dada: ['dada', 'dadi', 'father'], nana: ['nana', 'nani', 'mother'] };
@@ -941,6 +968,10 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     // Uncles and aunts hang from their own parent's line: chacha and phuphi beside the father, mamu and khala beside the mother.
     var SIDE = { chacha: 'father', phuphi: 'father', mamu: 'mother', khala: 'mother' };
     // A step-parent and the parent: a double line between them, and from its middle one line down to each of their children.
+    // Full brothers and sisters hang from the middle of the father and mother's line, like the deceased.
+    var FULL = { brother: 1, sister: 1 }, fm = null;
+    (function () { var A = of('father')[0], B = of('mother')[0]; A = A && pt(A.id); B = B && pt(B.id);
+      if (A && B) fm = { x: (Math.min(A.r, B.r) + Math.max(A.l, B.l)) / 2, y: A.mid }; else if (A || B) fm = { x: (A || B).x, y: (A || B).bot }; })();
     var HALF = { pbrother: ['father', 'stepm'], psister: ['father', 'stepm'], mbrother: ['mother', 'stepf'], msister: ['mother', 'stepf'] };
     ['stepm', 'stepf'].forEach(function (k) {
       var S = pt(k), P0 = of(k === 'stepm' ? 'father' : 'mother')[0], A = P0 && pt(P0.id);
@@ -956,7 +987,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         var pr = PAIR[p.rel], A = of(pr[0])[0], B = of(pr[1])[0], K = pr[2] === 'self' ? self : of(pr[2])[0] && pt(of(pr[2])[0].id);
         A = A && pt(A.id); B = B && pt(B.id);
         if (!K) return;
-        var y = pr[0] === 'nana' ? lo(K) : hi(K);
+        // The deceased and the full brothers and sisters share one low line from the parents; the half-siblings' lines run higher.
+        var y = pr[0] === 'nana' || pr[2] === 'self' ? lo(K) : hi(K);
         if (A && B) { if (p.rel === pr[0]) couple(A, B, K, y); }
         else paths.push('<path d="M' + me.x + ' ' + me.bot + ' V' + y + ' H' + K.x + ' V' + K.top + '"></path>');
       }
@@ -964,12 +996,14 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         // One spouse: a double line beside the deceased. Several wives: a double line over the row with a drop to each,
         // so no wife's line runs behind another wife's box.
         if (spouses.length === 1) { dbl('M' + Math.min(self.r, me.r) + ' ' + self.mid + ' H' + Math.max(self.l, me.l)); return; }
-        var yb = lo(self), sx = self.l + 16;
+        var yb = self.top - 3, sx = self.l + 16;
         if (me === spouses[0] || me.x === spouses[0].x) {
           var far = spouses.reduce(function (a, b) { return Math.abs(b.x - sx) > Math.abs(a.x - sx) ? b : a; });
           dbl('M' + sx + ' ' + self.top + ' V' + yb + ' H' + far.x);
         }
         dbl('M' + me.x + ' ' + yb + ' V' + me.top);
+      } else if (FULL[p.rel] && fm) {
+        paths.push('<path d="M' + fm.x + ' ' + fm.y + ' V' + lo(me) + ' H' + me.x + ' V' + me.top + '"></path>');
       } else if (HALF[p.rel] && pt(HALF[p.rel][1]) && of(HALF[p.rel][0])[0] && pt(of(HALF[p.rel][0])[0].id)) {
         var HA = pt(of(HALF[p.rel][0])[0].id), HB = pt(HALF[p.rel][1]), hx = (Math.min(HA.r, HB.r) + Math.max(HA.l, HB.l)) / 2;
         paths.push('<path d="M' + hx + ' ' + HA.mid + ' V' + lo(me) + ' H' + me.x + ' V' + me.top + '"></path>');
@@ -1206,7 +1240,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function pack() {
     var a = {};
     Object.keys(st.assets).forEach(function (k) { if (st.assets[k].on) { a[k] = {}; Object.keys(st.assets[k]).forEach(function (x) { if (x !== 'on' && st.assets[k][x]) a[k][x] = st.assets[k][x]; }); } });
-    var o = { v: 1, x: st.sex, m: st.madhab, n: st.name || '', d: st.debts || '', l: st.will || '', w: cur && cur.view === 'fiqh' ? 'fiqh' : 'law', a: a, p: st.people.map(function (p) { return [p.rel, STC.indexOf(p.status), p.parent ? st.people.indexOf(byId(p.parent)) : -1, p.name || '']; }) };
+    var o = { v: 1, x: st.sex, m: st.madhab, n: st.name || '', d: st.debts || '', l: st.will || '', w: cur && cur.view === 'fiqh' ? 'fiqh' : 'law', a: a, s: stepName('m') || stepName('f') ? [stepName('m'), stepName('f')] : undefined, p: st.people.map(function (p) { return [p.rel, STC.indexOf(p.status), p.parent ? st.people.indexOf(byId(p.parent)) : -1, p.name || '']; }) };
     return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function unpack(code) {
@@ -1218,6 +1252,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if (MADHABS.some(function (m) { return m[0] === o.m; })) s2.madhab = o.m;
       s2.name = String(o.n || '').slice(0, 60); s2.debts = String(o.d || '').slice(0, 20); s2.will = String(o.l || '').slice(0, 20);
       if (o.w === 'fiqh') s2.view = 'fiqh';
+      if (Array.isArray(o.s)) s2.step = { m: String(o.s[0] || '').slice(0, 40), f: String(o.s[1] || '').slice(0, 40) };
       s2.origin = 'link';
       Object.keys(s2.assets).forEach(function (k) { var x = o.a && o.a[k]; s2.assets[k].on = !!x; if (x) Object.keys(s2.assets[k]).forEach(function (f) { if (f !== 'on' && x[f] != null) s2.assets[k][f] = String(x[f]).slice(0, 20); }); });
       s2.people = [];
