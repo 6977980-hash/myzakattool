@@ -188,6 +188,14 @@ test('Step-parents: drawn in the tree over the half-siblings and listed as not h
 	assert.ok(none.includes('سوتیلی والدہ') && none.includes('سوتیلے والد'), 'both in the no-share list');
 	const r = byName(await rows(f));
 	assert.equal(r['سوتیلی والدہ'], undefined, 'not a row of the share table');
+	// The step-mother's name, entered once there are paternal half-siblings, shows in her box and the no-share list.
+	await f.fill('[data-stepname="m"]', 'زینب بی بی');
+	await f.click('#go');
+	assert.ok((await f.textContent('#tree [data-node="stepm"]')).includes('زینب بی بی'));
+	assert.ok((await f.textContent('ul.none')).includes('زینب بی بی (سوتیلی والدہ)'));
+	// The deceased stands in the row of the full brothers and sisters, after them.
+	const order = await f.$$eval('#tree .trow', (rs) => rs.map((x) => [...x.children].map((n) => n.dataset.node)).find((n) => n.includes('self')));
+	assert.ok(order.indexOf('self') > 0, 'full brother before the deceased in the same row');
 	assert.ok((await f.textContent('#summary')).includes('شوہر1'));
 	await f.click('#clear');
 	await f.fill('#askText', 'ek aadmi fout hua, biwi aur ek saga bhai');
