@@ -271,7 +271,7 @@ HTML
 			'nav'     => 'Iddat kitne din ki',
 			'blurb'   => 'iddat ke din',
 			'content' => <<<'HTML'
-[myzt_answer q="Iddat kitne din ki hoti hai?"]Bewa ki iddat 4 Islami mahine aur 10 din hai, yani 130 din, agar shohar ki wafat Islami mahine ki pehli tareekh ko na hui ho. Talaq ya khula ki iddat 3 haiz (ya 3 tuhr) hai, jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine (90 din), aur hamla aurat ki iddat bachay ki paidaish tak hai. Rukhsati aur milap se pehle talaq ho to koi iddat nahi.[/myzt_answer]
+[myzt_answer q="Iddat kitne din ki hoti hai?"]Bewa ki iddat 4 Islami mahine aur 10 din hai, yani 130 din, agar shohar ki wafat Islami mahine ki pehli tareekh ko na hui ho. Talaq ya khula ki iddat 3 haiz (ya 3 tuhr) hai, jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine (90 din), aur hamla aurat ki iddat bachay ki paidaish tak hai (Ja'fari fiqh mein hamla bewa ke liye paidaish ya 4 mahine 10 din, jo baad mein ho). Rukhsati aur milap se pehle talaq ho to koi iddat nahi.[/myzt_answer]
 [zakat_iddat]
 <p>Iddat woh muddat hai jis mein talaq, khula ya shohar ki wafat ke baad aurat naya nikah nahi kar sakti. Ghar mein jab yeh waqt aata hai to sab se pehla sawal yehi hota hai: iddat kitne din ki hoti hai, aur kis din khatam ho gi? Upar calculator mein apna maslak, kya hua (wafat, talaq ya khula) aur tareekh daalen; woh Islami aur angrezi dono tareekhon mein iddat ka aakhri din bata deta hai. Neeche har soorat ke din, har maslak ka hukm, aur misaalen hain. Aap jo likhte hain woh kahin save ya send nahi hota.</p>
 <h2>Iddat ke din: aik nazar mein</h2>
@@ -279,7 +279,7 @@ HTML
 <tr><td>Shohar ki wafat (bewa)</td><td>4 Islami mahine 10 din</td><td>130 din</td></tr>
 <tr><td>Talaq, haiz aata ho</td><td>3 haiz ya 3 tuhr (maslak ke mutabiq)</td><td>aam tor par 60 se 90 din</td></tr>
 <tr><td>Talaq, haiz na aata ho</td><td>3 mahine</td><td>90 din</td></tr>
-<tr><td>Hamla aurat (talaq ya wafat)</td><td>bachay ki paidaish tak</td><td>paidaish ka din</td></tr>
+<tr><td>Hamla aurat (talaq ya wafat)</td><td>bachay ki paidaish tak</td><td>paidaish ka din; Ja'fari bewa: paidaish ya 4 mahine 10 din, jo baad mein ho</td></tr>
 <tr><td>Khula</td><td>talaq jaisi; Ahl-e-Hadith ulama ke nazdeek 1 haiz</td><td>1 se 3 haiz</td></tr>
 <tr><td>Milap se pehle talaq</td><td>koi iddat nahi</td><td>0</td></tr>
 </tbody></table></figure>
@@ -287,7 +287,7 @@ HTML
 <p>Quran kehta hai: "Tum mein se jo log wafat pa jayen aur biwiyan chhor jayen, woh biwiyan apne aap ko 4 mahine 10 din rokay rakhen" (Surah al-Baqarah 2:234). Yeh hukm har bewa ke liye hai, jawan ho ya umar raseedah, rukhsati hui ho ya na hui ho, haiz aata ho ya na aata ho. Sirf hamal is ko badalta hai.</p>
 <ul>
 <li><strong>Agar wafat Islami mahine ki pehli tareekh ko hui</strong> to 4 mahine chaand se gine jate hain aur 10 din jor diye jate hain.</li>
-<li><strong>Agar kisi aur din hui</strong> to Imam Abu Hanifa ke nazdeek har mahina 30 din ka gina jata hai, yani poore 130 din. Kuch ulama sirf pehle adhoore mahine ko dinon se poora karte hain; farq zyada se zyada aik do din ka hai.</li>
+<li><strong>Agar kisi aur din hui</strong> to Imam Abu Hanifa ke nazdeek har mahina 30 din ka gina jata hai, yani poore 130 din. Aksar Shafi'i, Maliki aur Hanbali ulama sirf pehle adhoore mahine ko dinon se poora karte hain aur baqi chand se ginte hain, jis se iddat 3 din tak pehle khatam ho sakti hai. Ayatollah Sistani ke nazdeek bhi lazim yehi hai (adhoora mahina 30 din tak), aur 130 din behtar ehtiyat hai (<a href="https://www.sistani.org/arabic/book/16/894/" rel="noopener" target="_blank">Minhaj al-Salihin, masla 579</a>).</li>
 <li><strong>Sunni maslakon mein iddat wafat ke waqt se shuru hoti hai,</strong> khabar milne se nahi. Agar khabar 130 din ke baad mile to iddat pehle hi poori ho chuki. <strong>Fiqh-e-Jafaria mein</strong> shohar wafat ke waqt ghair-hazir ho to iddat khabar milne ke din se shuru hoti hai (Ayatollah Sistani, <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">masla 2538</a>).</li>
 </ul>
 <p><strong>Misaal:</strong> shohar ki wafat 15 March 2026 ko hui (26 Ramazan 1447, mahine ki pehli tareekh nahi). Hanafi hisab se 130 din: iddat <strong>23 July 2026</strong> ko khatam hoti hai, usi waqt jis waqt wafat hui thi.</p>
