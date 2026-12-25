@@ -201,3 +201,46 @@ test('Step-parents: drawn in the tree over the half-siblings and listed as not h
 	assert.deepEqual(errors, []);
 	await ctx.close();
 });
+
+test('the shajra names the fiqh or the law of its shares, on screen and in the PDF; one line leads to the section 4 result', async () => {
+	const fam = [['wife', 0, -1, ''], ['son', 0, -1, ''], ['son', 1, -1, ''], ['grandson', 0, 2, '']];
+	const { ctx, f, errors } = await open('#w=' + enc({ w: 'fiqh', a: { cash: { amount: '960000' } }, p: fam }));
+	if (!await f.$('#tree')) await f.click('#go');
+	const basis = () => f.$eval('#tree .basis', (e) => e.textContent);
+	const pdfBasis = () => f.evaluate(() => { document.getElementById('pdf').click(); return document.querySelector('#rtree .basis').textContent; });
+	assert.match(await basis(), /فقہ حنفی .*دفعہ 4 شامل نہیں/);
+	assert.doesNotMatch(await f.textContent('#result'), /قانون کے مطابق وارث نہیں/);
+	await f.click('#toLaw');
+	assert.equal(await f.getAttribute('#view [data-v="law"]', 'aria-pressed'), 'true');
+	assert.match(await basis(), /پاکستانی قانون.*1961، دفعہ 4 \(باقی فقہ حنفی\)/);
+	assert.equal(await f.$('#toLaw'), null, 'no line on the section 4 tab itself');
+	assert.equal(await pdfBasis(), await basis());
+	assert.equal(await f.$$eval('#tree .node .basis', (x) => x.length), 0, 'nothing inside the tree');
+	assert.deepEqual(errors, []);
+	await ctx.close();
+	// Ja'fari, and a family where section 4 changes nothing: the fiqh alone, and no line.
+	for (const [m, re] of [['jafari', /^حصے: فقہ جعفری \(آیت اللہ سیستانی\)$/], ['shafii', /^حصے: فقہ شافعی \([^)]*\)$/]]) {
+		const o = await open('#w=' + enc({ m, w: 'fiqh', p: m === 'jafari' ? fam : fam.slice(0, 2) }));
+		if (!await o.f.$('#tree')) await o.f.click('#go');
+		assert.match(await o.f.$eval('#tree .basis', (e) => e.textContent), re);
+		assert.equal(await o.f.$('#toLaw'), null);
+		await o.ctx.close();
+	}
+});
+
+test('the reason under a box without a share fits the family (Ja\'fari grandson; section 4 without a living son)', async () => {
+	const a = await open('#w=' + enc({ m: 'jafari', w: 'fiqh', p: [['son', 0, -1, ''], ['son', 1, -1, ''], ['grandson', 0, 1, '']] }));
+	if (!await a.f.$('#tree')) await a.f.click('#go');
+	const t = await a.f.textContent('#tree');
+	assert.doesNotMatch(t, /ان کے والد\/والدہ زندہ ہیں/);
+	assert.match(t, /اولاد کی موجودگی میں محروم/);
+	await a.ctx.close();
+	const b = await open('#w=' + enc({ w: 'law', p: [['son', 1, -1, ''], ['granddaughter', 0, 0, ''], ['brother', 0, -1, '']] }));
+	if (!await b.f.$('#tree')) await b.f.click('#go');
+	assert.equal(await b.f.getAttribute('#view [data-v="law"]', 'aria-pressed'), 'true');
+	const u = await b.f.textContent('#tree');
+	assert.doesNotMatch(u, /بیٹے کی موجودگی میں محروم/);
+	assert.match(u, /پہلے فوت بیٹے کی اولاد کی وجہ سے محروم/);
+	assert.deepEqual(a.errors.concat(b.errors), []);
+	await b.ctx.close();
+});

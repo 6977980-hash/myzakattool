@@ -478,9 +478,10 @@
 		var gkReps = [];
 		if (!children.length) gkReps = reps(['son', 'daughter'], false);
 		var kids = children.length ? children : gkReps;
-		// Grandchildren whose parent is alive inherit nothing.
+		// Grandchildren whose parent is alive inherit nothing; nor do those of a child who died first while another child is
+		// alive, and for them the reason is that child, not their own parent.
 		H.filter(function (p) { return (p.rel === 'grandson' || p.rel === 'granddaughter'); }).forEach(function (p) {
-			if (!gkReps.some(function (u) { return u.id === p.parent; })) block(r, [p], 'parentAlive');
+			if (!gkReps.some(function (u) { return u.id === p.parent; })) block(r, [p], persons.some(function (q) { return q.id === p.parent && q.status === 'before'; }) ? 'descendant' : 'parentAlive');
 		});
 
 		var desc = kids.length > 0;

@@ -111,6 +111,8 @@ details.more[open] > summary { margin-bottom: 6px; }
 .askout { display: grid; gap: 8px; }
 .askout p { margin: 0; }
 .chip.on { background: var(--accent-soft); border-color: var(--accent); cursor: default; }
+.lawline { margin: 0; font-weight: 600; }
+.lnk { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .banner { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .treebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
@@ -132,6 +134,7 @@ details.more[open] > summary { margin-bottom: 6px; }
 .blanks.one { flex-wrap: nowrap; white-space: nowrap; gap: 4px 14px; }
 .blanks.one .ln { min-width: 84px; }
 .blanks.one h3 { font-size: 22px; }
+.basis { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 .legend { margin: 0; text-align: center; font-size: 12px; color: var(--ink); }
 .report .legend { display: none; }
 /* Credit line only on the printed/PDF shajra, top left corner. */
@@ -770,9 +773,10 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 		var gkReps = [];
 		if (!children.length) gkReps = reps(['son', 'daughter'], false);
 		var kids = children.length ? children : gkReps;
-		// Grandchildren whose parent is alive inherit nothing.
+		// Grandchildren whose parent is alive inherit nothing; nor do those of a child who died first while another child is
+		// alive, and for them the reason is that child, not their own parent.
 		H.filter(function (p) { return (p.rel === 'grandson' || p.rel === 'granddaughter'); }).forEach(function (p) {
-			if (!gkReps.some(function (u) { return u.id === p.parent; })) block(r, [p], 'parentAlive');
+			if (!gkReps.some(function (u) { return u.id === p.parent; })) block(r, [p], persons.some(function (q) { return q.id === p.parent && q.status === 'before'; }) ? 'descendant' : 'parentAlive');
 		});
 
 		var desc = kids.length > 0;
@@ -1467,6 +1471,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     cur = { r: r, view: view, differs: differs };
     var h = '';
     if (differs) {
+      if (view === 'fiqh') h += '<p class="lawline">' + tr('پاکستان میں انتقال عموماً دفعہ 4 کے مطابق ہوتا ہے، جس میں پہلے فوت ہونے والے بیٹے یا بیٹی کی اولاد کو بھی حصہ ملتا ہے۔', 'In Pakistan the transfer (inteqal) usually follows section 4, which also gives a share to the children of a son or daughter who died first.') + ' <button type="button" class="lnk" id="toLaw">' + tr('دفعہ 4 کا نتیجہ دیکھیں', 'See the section 4 result') + '</button></p>';
       h += '<div class="banner">' + tr('پہلے فوت ہونے والے بیٹے یا بیٹی کی اولاد کی وجہ سے فقہ اور پاکستانی قانون (مسلم عائلی قوانین آرڈیننس 1961، دفعہ 4) کا نتیجہ مختلف ہے۔ پاکستان میں عدالتیں اور ریونیو کا عملہ عموماً دفعہ 4 لاگو کرتے ہیں۔ وفاقی شرعی عدالت نے 2000 میں (اللہ رکھا کیس) اسے اسلامی احکام کے خلاف قرار دیا تھا، مگر اس فیصلے کے خلاف اپیلیں سپریم کورٹ کے شریعت اپیلیٹ بینچ میں ہیں (نومبر 2026 تک ہمیں کوئی حتمی فیصلہ نہیں ملا)۔ قانون والا نتیجہ اندازہ ہے؛ اپنے کیس کے لیے وکیل سے پوچھیں۔', "Because of the children of a son or daughter who died first, the fiqh result and Pakistani law (Muslim Family Laws Ordinance 1961, section 4) differ. In Pakistan the courts and revenue officials generally apply section 4. The Federal Shariat Court held it against Islamic injunctions in 2000 (Allah Rakha case), but appeals against that judgment are before the Supreme Court's Shariat Appellate Bench (we found no final decision as of November 2026). The law result is an estimate; ask a lawyer for your case.") + '</div>' +
         '<div class="tabs" id="view"><button type="button" class="chip" data-v="fiqh" aria-pressed="' + (view === 'fiqh') + '">' + esc(fiqhName()) + '</button><button type="button" class="chip" data-v="law" aria-pressed="' + (view === 'law') + '">' + tr('پاکستان · دفعہ 4 (اندازہ)', 'Pakistan · MFLO section 4 estimate') + '</button></div>';
     }
@@ -1475,6 +1480,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     el.innerHTML = h;
     var v = $('view');
     if (v) v.onclick = function (e) { var b = e.target.closest('[data-v]'); if (b && !stale) { st.view = b.dataset.v; save(); calc(); } };
+    var tl = $('toLaw');
+    if (tl) tl.onclick = function () { if (stale) return; st.view = 'law'; save(); calc(); var b = document.querySelector('#view [data-v="law"]'); if (b) b.focus(); };
     $('pdf').onclick = makePdf;
     $('zoom').onclick = function () { big = !isBig(); fitTree(); };
     requestAnimationFrame(fitTree);
@@ -1512,7 +1519,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
   function madhabName() { return MADHABS.filter(function (m) { return m[0] === st.madhab; })[0][1]; }
-  function fiqhName() { return EN ? madhabName() + ' fiqh' : 'فقہ ' + madhabName(); }
+  function fiqhName() { return EN ? madhabName() + ' fiqh' : st.madhab === 'jafari' ? madhabName() : 'فقہ ' + madhabName(); }
+  // One line in the heading of the shajra (screen and PDF): the rule its shares follow. Nothing is added inside the tree.
+  function basisLine() {
+    var law = tr('پاکستانی قانون، عائلی قوانین آرڈیننس 1961، دفعہ 4', 'Pakistani law, Muslim Family Laws Ordinance 1961, section 4');
+    if (cur && cur.view === 'law') return tr('حصے: ' + law + ' (باقی ' + fiqhName() + ')', 'Shares by: ' + law + ' (the rest by ' + fiqhName() + ')');
+    return tr('حصے: ', 'Shares by: ') + fiqhName() + (st.madhab === 'jafari' ? tr(' (آیت اللہ سیستانی)', ' (Ayatollah Sistani)') : tr(' (سورۃ النساء 4:11، 4:12، 4:176)', " (Qur'an 4:11, 4:12, 4:176)")) + (cur && cur.differs ? tr('؛ دفعہ 4 شامل نہیں', '; section 4 not applied') : '');
+  }
   $('go').addEventListener('click', function () {
     $('goHint').textContent = badNums() ? tr('ترکے کے جس خانے میں غلط رقم ہے وہ شامل نہیں کی گئی، اسے درست کریں۔', 'An estate box with an invalid amount was not counted; please correct it.') : '';
     st.shown = true; save(); calc(); summary();
@@ -1662,7 +1675,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     return '<div class="thead"><div class="devby" dir="ltr">Developed and managed by Ali Ahmad from Depalpur</div><div class="blanks one"><h3>' + tr('شجرہ نسب وارثان ' + MW(), 'Family tree of the heirs') + '</h3>' +
       '<span>' + tr('نام: ', 'Name: ') + '<span class="ln">' + (st.name ? esc(st.name) : '&nbsp;') + '</span></span><span>' + tr('ولدیت: ', "Father's name: ") + (fa && fa.name ? '<span class="ln">' + esc(fa.name) + '</span>' : ln) + '</span><span>' + tr('قوم: ', 'Family (qaum): ') + ln + '</span>' +
       '<span>' + tr('موضع: ', 'Village (mauza): ') + ln + '</span><span>' + tr('تحصیل: ', 'Tehsil: ') + ln + '</span><span>' + tr('ضلع: ', 'District: ') + ln + '</span></div>' +
-      '<div class="blanks"><span>' + tr('انتقال نمبر: ', 'Mutation (intiqal) no.: ') + ln + '</span></div></div>';
+      '<div class="blanks"><span>' + tr('انتقال نمبر: ', 'Mutation (intiqal) no.: ') + ln + '</span></div><p class="basis">' + esc(basisLine()) + '</p></div>';
   }
   function drawLinks(t) {
     var svg = t && t.querySelector('svg.links');
@@ -1868,7 +1881,9 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     }
     if (p.status === 'before' && kidsOf(p.id).some(function (k) { return heir(r, k); })) return statusText('before') + tr('؛ ان کا حصہ ان کی اولاد کو گیا', '; their share went to their children');
     if (p.status === 'before') return statusText('before') + tr('، اس لیے وارث نہیں', ', so not an heir');
-    return (s && s.blocked ? U['b_' + s.blocked] : '') || tr('قریبی وارثوں کی موجودگی میں قانون کے مطابق وارث نہیں', 'Not an heir while closer heirs exist');
+    // Section 4 counts a son who died first through his children, so the excluder is those children, not a living son.
+    if (s && s.blocked === 'son' && cur && cur.view === 'law' && !of('son').some(function (q) { return q.status !== 'before'; })) return tr('پہلے فوت بیٹے کی اولاد کی وجہ سے محروم (دفعہ 4)', 'Excluded by the children of the son who died first (section 4)');
+    return (s && s.blocked ? U['b_' + s.blocked] : '') || tr('قریبی وارثوں کی موجودگی میں وارث نہیں', 'Not an heir while closer heirs exist');
   }
   // Status written in every box of the shajra, as the user entered it.
   var ST = EN ? { alive: 'alive', before: 'died before', after: 'died after' } : { alive: 'زندہ', before: 'پہلے فوت شدہ', after: 'بعد میں فوت شدہ' };
@@ -1876,7 +1891,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function noShare(r) {
     var list = st.people.filter(function (p) { return !heir(r, p); }), sn = stepNote();
     if (!list.length && !sn) return '';
-    return '<h2 class="sub">' + tr('جن کا حصہ نہیں بنتا (قانون کے مطابق وارث نہیں)', 'No share (not heirs in this case)') + '</h2><ul class="none">' + list.map(function (p) {
+    return '<h2 class="sub">' + tr('جن کا حصہ نہیں بنتا (اس صورت میں وارث نہیں)', 'No share (not heirs in this case)') + '</h2><ul class="none">' + list.map(function (p) {
       var why = noWhy(r, p);
       return '<li><b>' + esc(label(p)) + '</b>: <span class="why">' + esc(why) + '</span></li>';
     }).join('') + sn + '</ul>';
