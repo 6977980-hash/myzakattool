@@ -394,9 +394,9 @@ class MYZT_Frontend {
 		$who  = $s['author_name'] . ( $s['reviewer'] ? ', reviewed by ' . $s['reviewer'] : '' );
 		$h    = '<p class="myzt-reviewed" lang="en" dir="ltr" style="font-size:13px;color:#5d736e;border-top:1px solid #dfe9e6;padding-top:8px">';
 		if ( $date ) {
-			// FIX-048: without a named scholar, make clear the check was the site owner's, not a scholar review.
+			// Without a named reviewer, say the check was the site owner's (FIX-048). A reviewer is named only once there is one.
 			$h .= 'Rules last checked: <time datetime="' . esc_attr( gmdate( 'Y-m-d', $date ) ) . '">' . esc_html( wp_date( 'j F Y', $date ) ) . '</time> by ' . esc_html( $who ) .
-				( $s['reviewer'] ? '. ' : ' (site owner; not a scholar review). ' );
+				( $s['reviewer'] ? '. ' : ' (site owner). ' );
 		}
 		$r = MYZT_Rates::payload();
 		if ( '1' === $a['rates'] && $r['goldUsdOz'] && $r['updated'] ) {

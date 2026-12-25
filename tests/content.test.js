@@ -50,3 +50,9 @@ test('the 22K and 21K guide example matches the engine (audit L-1)', () => {
 	assert.equal(Math.round(r.zakat), 65698);
 	assert.ok(fs.readFileSync(path.join(root, 'includes/content.php'), 'utf8').includes('Rs 65,698'));
 });
+
+test('pages do not speak of a scholar review that is pending; the "not a fatwa" notice stays (owner, 25 Dec 2026)', () => {
+	const all = files.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+	assert.doesNotMatch(all, /not yet been reviewed|put them to scholars|await confirmation|pending verification|asked for a written|<h2>Open questions|not a scholar review/);
+	assert.match(all, /We are not scholars and we do not issue fatwas/);
+});
