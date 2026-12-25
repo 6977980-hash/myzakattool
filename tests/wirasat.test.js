@@ -240,3 +240,11 @@ test('land units and net estate', () => {
 	assert.equal(Math.round(n.items[1].factor * 900000), 1000000 - 50000 - 316667 - 0);
 	assert.equal(n.willCapped, true);
 });
+
+test("Ja'fari: a grandchild whose parent died first is excluded by the living child, not by 'a living parent'", () => {
+	const p = fam([['son'], ['son', 1, 'before'], ['grandson', 1, '@son2'], ['granddaughter', 1, '@son1']]);
+	const { s, r } = shares(p, 'jafari', 'm');
+	assert.deepEqual(s, { son: '1/1' });
+	assert.equal(r.shares[p[2].id].blocked, 'descendant');
+	assert.equal(r.shares[p[3].id].blocked, 'parentAlive');
+});
