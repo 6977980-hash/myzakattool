@@ -56,3 +56,18 @@ test('pages do not speak of a scholar review that is pending; the "not a fatwa" 
 	assert.doesNotMatch(all, /not yet been reviewed|put them to scholars|await confirmation|pending verification|asked for a written|<h2>Open questions|not a scholar review/);
 	assert.match(all, /We are not scholars and we do not issue fatwas/);
 });
+
+test('iddat and wirasat wording holds for every madhab (verification of 25 Dec 2026, points 1-5)', () => {
+	const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+	const iddat = read('includes/content-iddat-qurbani.php'), guide = read('includes/content-posts-guides.php');
+	// Every general "pregnant: until birth" answer names the Ja'fari widow.
+	assert.match(iddat, /ends when the baby is born; in Ja'fari fiqh a pregnant widow waits/);
+	assert.equal((iddat.match(/hamla bewa ke liye paidaish ya 4 mahine 10 din/g) || []).length, 2);
+	assert.equal((iddat.match(/حاملہ بیوہ کے لیے پیدائش یا چار مہینے دس دن/g) || []).length, 2);
+	assert.match(guide, /hamla bewa ke liye paidaish ya 4 mahine 10 din/);
+	assert.match(guide, /Ja'fari bewa: paidaish ya 4 mahine 10 din/);
+	assert.doesNotMatch(iddat + guide + read('includes/content.php'), /a day or two at most|aik do din ka hai|differ by a day or two/);
+	assert.doesNotMatch(read('src/wirasat/app.src.html'), /because the share passes to them|کیونکہ اس کا حصہ اس کی اولاد کو جاتا ہے/);
+	assert.match(read('includes/content.php'), /6\.25 marla \(6 marla 68 sq ft\) in the Sunni schools; in Ja'fari fiqh/);
+	assert.match(read('includes/content-urdu.php'), /سنی مسالک میں اس بیوی کا آٹھواں حصہ/);
+});

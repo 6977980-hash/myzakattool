@@ -772,3 +772,26 @@ test('iddat: contradictory answers are questioned; the Ja\'fari widow sees the n
 	assert.deepEqual(errors, []);
 	await ctx.close();
 });
+
+test('iddat: the mid-month note is the chosen madhab\'s own, and the disclaimer is about the date, not paying', async () => {
+	const { page, ctx, errors } = await open();
+	const i = page.locator('.myzt-iddat'), out = () => i.locator('[data-out]').textContent();
+	await i.locator('input[data-i="start"]').fill('2026-12-01');
+	await i.locator('input[data-i="start"]').dispatchEvent('change');
+	for (const [m, re] of [['hanafi', /rule of Imam Abu Hanifa\. His two students/], ['shafii', /Most scholars of this madhab/], ['maliki', /Most scholars of this madhab/], ['hanbali', /Most scholars of this madhab/], ['ahlehadith', /Ibn Taymiyyah/], ['jafari', /ruling 579/]]) {
+		await i.locator('[data-mz="' + m + '"]').click();
+		assert.match(await out(), re, m);
+		assert.match(await out(), /130 days/, m);
+	}
+	await i.locator('[data-ik="kind"][data-v="talaq"]').click();
+	await i.locator('[data-ik="periods"][data-v="none"]').click();
+	assert.match(await out(), /ruling 550/);
+	await i.locator('[data-mz="ahlehadith"]').click();
+	await i.locator('[data-ik="kind"][data-v="khula"]').click();
+	assert.doesNotMatch(await out(), /up to 3 days/);
+	const disc = await i.locator('.myzt-disc').textContent();
+	assert.match(disc, /confirm the end date/);
+	assert.doesNotMatch(disc, /paying/);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});

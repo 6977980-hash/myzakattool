@@ -97,7 +97,13 @@
 			id_ends: 'Iddat ends on', id_length: 'Length', id_days: 'days', id_timeD: 'at the same time of day as the death', id_timeT: 'at the same time of day as the talaq or khula',
 			id_timeH: 'when the bleeding of that period stops (estimate)', id_timeTuhr: 'when that period begins (estimate)',
 			id_b_moon: 'Counted by the moon, because it began on the 1st of an Islamic month.',
-			id_b_days: 'Counted in days (each month as 30 days), because it did not begin on the 1st of an Islamic month. This is the Hanafi rule (Imam Abu Hanifa); many Shafi\'i and Hanbali scholars complete only the broken first month by days and count the rest by the moon, which can move the end by a day or two.',
+			id_b_days: 'Counted in days (each month as 30 days), because it did not begin on the 1st of an Islamic month.',
+			id_bd_hanafi: 'This is the rule of Imam Abu Hanifa. His two students complete only the broken first month by days and count the rest by the moon, which can end the iddat up to 3 days earlier.',
+			id_bd_sunni: 'Most scholars of this madhab complete only the broken first month by days and count the rest by the moon, which can end the iddat up to 3 days earlier. The date here is the longer count, the rule of Imam Abu Hanifa.',
+			id_bd_ahlehadith: 'Many scholars, among them Ibn Taymiyyah, complete only the broken first month by days and count the rest by the moon, which can end the iddat up to 3 days earlier. The date here is the longer count, the rule of Imam Abu Hanifa.',
+			id_bd_jafari: 'Ayatollah Sistani (Minhaj al-Salihin, ruling 579) recommends this count of 130 days as a precaution. What he requires is to complete the broken first month to 30 days and count the other three by the moon, which can end the iddat up to 2 days earlier.',
+			id_bd_jafariT: 'Ayatollah Sistani (Minhaj al-Salihin, ruling 550) completes only the broken first month to 30 days and counts the others by the moon, which can end the iddat up to 2 days earlier. The date here is the longer count.',
+			id_disc: 'This calculator gives an estimate for guidance only. It is not a fatwa. Results may contain errors. Please confirm the end date with a qualified scholar of your madhab before relying on it, for example before a new nikah.',
 			id_b_haiz: 'Three complete periods after the talaq or khula: this madhab reads the Quran\'s "three quru\'" (2:228) as three periods.',
 			id_b_haiz1: 'One complete period after the khula.',
 			id_b_tuhr: 'Three times of purity (tuhr): this madhab reads "three quru\'" (2:228) as the clean days between periods, so the iddat ends as the third period after the talaq or khula begins.',
@@ -267,7 +273,13 @@
 			id_ends: 'عدت ختم ہوگی', id_length: 'مدت', id_days: 'دن', id_timeD: 'اسی وقت جس وقت وفات ہوئی', id_timeT: 'اسی وقت جس وقت طلاق یا خلع ہوئی',
 			id_timeH: 'جب اس ماہواری کا خون بند ہو (اندازہ)', id_timeTuhr: 'جب وہ ماہواری شروع ہو (اندازہ)',
 			id_b_moon: 'چاند کے حساب سے گنا گیا، کیونکہ مدت اسلامی مہینے کی پہلی تاریخ سے شروع ہوئی۔',
-			id_b_days: 'دنوں کے حساب سے گنا گیا (ہر مہینہ 30 دن)، کیونکہ مدت اسلامی مہینے کی پہلی تاریخ سے شروع نہیں ہوئی۔ یہ حنفی قول (امام ابو حنیفہؒ) ہے؛ بہت سے شافعی اور حنبلی علما صرف ٹوٹا ہوا پہلا مہینہ دنوں سے پورا کرتے ہیں اور باقی چاند سے گنتے ہیں، جس سے ایک دو دن کا فرق آ سکتا ہے۔',
+			id_b_days: 'دنوں کے حساب سے گنا گیا (ہر مہینہ 30 دن)، کیونکہ مدت اسلامی مہینے کی پہلی تاریخ سے شروع نہیں ہوئی۔',
+			id_bd_hanafi: 'یہ امام ابو حنیفہؒ کا قول ہے۔ ان کے دو شاگرد (صاحبین) صرف ٹوٹا ہوا پہلا مہینہ دنوں سے پورا کرتے ہیں اور باقی چاند سے گنتے ہیں، جس سے عدت 3 دن تک پہلے ختم ہو سکتی ہے۔',
+			id_bd_sunni: 'اس مسلک کے اکثر علما صرف ٹوٹا ہوا پہلا مہینہ دنوں سے پورا کرتے ہیں اور باقی چاند سے گنتے ہیں، جس سے عدت 3 دن تک پہلے ختم ہو سکتی ہے۔ یہاں دی گئی تاریخ لمبی گنتی کی ہے، جو امام ابو حنیفہؒ کا قول ہے۔',
+			id_bd_ahlehadith: 'بہت سے علما، جن میں ابن تیمیہؒ بھی ہیں، صرف ٹوٹا ہوا پہلا مہینہ دنوں سے پورا کرتے ہیں اور باقی چاند سے گنتے ہیں، جس سے عدت 3 دن تک پہلے ختم ہو سکتی ہے۔ یہاں دی گئی تاریخ لمبی گنتی کی ہے، جو امام ابو حنیفہؒ کا قول ہے۔',
+			id_bd_jafari: 'آیت اللہ سیستانی (منہاج الصالحین، مسئلہ 579) 130 دن کی اس گنتی کو بہتر احتیاط کہتے ہیں۔ ان کے نزدیک لازم یہ ہے کہ ٹوٹا ہوا پہلا مہینہ 30 دن تک پورا کیا جائے اور باقی تین چاند سے گنے جائیں، جس سے عدت 2 دن تک پہلے ختم ہو سکتی ہے۔',
+			id_bd_jafariT: 'آیت اللہ سیستانی (منہاج الصالحین، مسئلہ 550) کے نزدیک صرف ٹوٹا ہوا پہلا مہینہ 30 دن تک پورا کیا جاتا ہے اور باقی چاند سے گنے جاتے ہیں، جس سے عدت 2 دن تک پہلے ختم ہو سکتی ہے۔ یہاں دی گئی تاریخ لمبی گنتی کی ہے۔',
+			id_disc: 'یہ کیلکولیٹر صرف رہنمائی کے لیے اندازہ دیتا ہے۔ یہ فتویٰ نہیں، اور اس میں غلطی ممکن ہے۔ اس تاریخ پر عمل کرنے سے پہلے، مثلاً نئے نکاح سے پہلے، اپنے مسلک کے مستند عالم سے تصدیق کر لیں۔',
 			id_b_haiz: 'طلاق یا خلع کے بعد تین پوری ماہواریاں: یہ مسلک قرآن کے "تین قروء" (2:228) کو تین حیض مانتا ہے۔',
 			id_b_haiz1: 'خلع کے بعد ایک پوری ماہواری۔',
 			id_b_tuhr: 'تین طہر (پاکی کے دن): یہ مسلک "تین قروء" (2:228) کو ماہواریوں کے درمیان کے پاک دن مانتا ہے، اس لیے عدت طلاق یا خلع کے بعد تیسری ماہواری شروع ہوتے ہی ختم ہو جاتی ہے۔',
@@ -1892,6 +1904,11 @@
 			if (r.basis === 'tuhr') return t('id_timeTuhr');
 			return t(st.kind === 'death' ? 'id_timeD' : 'id_timeT');
 		}
+		// Every madhab gets the 30-day count when the period starts mid-month; this says how each one sees it.
+		function brokenMonth(m) {
+			if (m === 'jafari') return st.kind === 'death' ? 'id_bd_jafari' : 'id_bd_jafariT';
+			return m === 'hanafi' || m === 'ahlehadith' ? 'id_bd_' + m : 'id_bd_sunni';
+		}
 		function out() {
 			if (!st.start) return '';
 			var r = E.iddat(st), h = '';
@@ -1905,7 +1922,7 @@
 				h = '<div class="myzt-due">' + esc(t('id_ends')) + '</div><div class="myzt-amt">' + esc(niceDate(r.end)) + '</div>' +
 					'<div class="myzt-small">' + esc(hijri(r.end)) + ' · ' + esc(when(r)) + '</div>' +
 					'<div class="myzt-line"><span>' + esc(t('id_length')) + '</span><span><b>' + r.days + ' ' + esc(t('id_days')) + '</b></span></div>' +
-					'<p class="myzt-small">' + esc(t(r.basis === 'haiz' && r.notes.indexOf('khula_one') >= 0 ? 'id_b_haiz1' : 'id_b_' + r.basis)) + '</p>' +
+					'<p class="myzt-small">' + esc(t(r.basis === 'haiz' && r.notes.indexOf('khula_one') >= 0 ? 'id_b_haiz1' : 'id_b_' + r.basis)) + (r.basis === 'days' && r.notes.indexOf('khula_one') < 0 ? ' ' + esc(t(brokenMonth(r.madhab))) : '') + '</p>' +
 					(r.end >= today ? '<button type="button" class="myzt-btn" data-act="ics">📅 ' + esc(t('id_ics')) + '</button>' : '');
 			}
 			r.notes.forEach(function (n) { if (T.en['id_n_' + n]) h += '<p class="myzt-note">' + esc(t('id_n_' + n)) + '</p>'; });
@@ -1935,7 +1952,7 @@
 				}
 				h += '<div class="myzt-field"><label for="myzt-iw">' + esc(t('id_notice')) + '</label><input class="myzt-inp" type="date" id="myzt-iw" data-i="notice" value="' + esc(st.notice) + '"' + (st.start ? ' min="' + esc(st.start) + '"' : '') + '></div>';
 			}
-			root.innerHTML = h + '<div data-out>' + out() + '</div><p class="myzt-small">' + esc(t('id_note')) + '</p><div class="myzt-disc">' + esc(t('disc')) + '</div></div>';
+			root.innerHTML = h + '<div data-out>' + out() + '</div><p class="myzt-small">' + esc(t('id_note')) + '</p><div class="myzt-disc">' + esc(t('id_disc')) + '</div></div>';
 		}
 		function refresh() { root.querySelector('[data-out]').innerHTML = out(); }
 		root.addEventListener('change', function (e) {

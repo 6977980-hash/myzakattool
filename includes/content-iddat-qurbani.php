@@ -27,14 +27,14 @@ function myzt_content_iddat_qurbani() {
 		'llms'     => true,
 		'features' => array( 'Iddat end date after a husband\'s death, talaq or khula', 'Hanafi, Shafi\'i, Maliki, Hanbali, Ahl-e-Hadith and Shia Ja\'fari rules', 'Counts by the moon or by days, as the fiqh requires', 'Estimate from the woman\'s own period dates', 'Pregnancy, no periods and menopause', 'Pakistan MFLO 1961 section 7 date for talaq', 'Hijri and Gregorian dates', 'Calendar reminder', 'Nothing is saved or sent' ),
 		'content'  => <<<'HTML'
-[myzt_answer q="How long is iddat?"]A widow's iddat is four Islamic months and ten days, which is 130 days unless the death fell on the 1st of an Islamic month. After talaq or khula it is three menstrual cycles (three quru'), or three months for a woman who has no periods. A pregnant woman's iddat ends when the baby is born. There is no iddat after a talaq that came before the marriage was consummated.[/myzt_answer]
+[myzt_answer q="How long is iddat?"]A widow's iddat is four Islamic months and ten days, which is 130 days unless the death fell on the 1st of an Islamic month. After talaq or khula it is three menstrual cycles (three quru'), or three months for a woman who has no periods. A pregnant woman's iddat ends when the baby is born; in Ja'fari fiqh a pregnant widow waits for the birth or four months and ten days, whichever is later. There is no iddat after a talaq that came before the marriage was consummated.[/myzt_answer]
 <p>Choose your madhab and what happened, enter the date, and the calculator gives the day the iddat ends in both the Islamic (Hijri) and the Gregorian calendar. For a divorce it estimates the end from the woman's own period dates, because the Quran counts that iddat in cycles, not days. Nothing you type is saved or sent anywhere.</p>
 [zakat_iddat]
 <h2>Iddat after the husband's death (bewa ki iddat)</h2>
 <p>"Those of you who die and leave wives behind: the wives shall wait by themselves four months and ten days" (Surah al-Baqarah 2:234). This applies to every widow, young or old, whether or not the marriage was consummated, and whether or not she has periods. Only pregnancy changes it.</p>
 <ul>
 <li><strong>If the husband died on the 1st of an Islamic month,</strong> the four months are counted by the moon and ten days are added.</li>
-<li><strong>If he died on any other day,</strong> Imam Abu Hanifa counts every month as 30 days, so the iddat is 130 days. Some scholars complete only the broken first month with days and count the rest by the moon; the difference is a day or two at most.</li>
+<li><strong>If he died on any other day,</strong> Imam Abu Hanifa counts every month as 30 days, so the iddat is 130 days. Most Shafi'i, Maliki and Hanbali scholars complete only the broken first month with days and count the rest by the moon, which can end the iddat up to 3 days earlier. Ayatollah Sistani requires the same, with the broken month completed to 30 days, and recommends 130 days as a precaution (<a href="https://www.sistani.org/arabic/book/16/894/" rel="noopener" target="_blank">Minhaj al-Salihin, ruling 579</a>). The calculator shows the longer count for every madhab.</li>
 <li><strong>In the Sunni schools the iddat starts at the moment of death,</strong> even if the wife hears the news later. If she only learns of it after 130 days, her iddat is already over. <strong>In Ja'fari fiqh,</strong> if the husband was away when he died, it starts when the news reaches her (Ayatollah Sistani, <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">ruling 2538</a>).</li>
 <li><strong>It ends at the same time of day as the death.</strong> If the husband died at 10 in the morning, the iddat ends at 10 in the morning on the last day.</li>
 </ul>
@@ -53,7 +53,7 @@ function myzt_content_iddat_qurbani() {
 <h2>Iddat during pregnancy</h2>
 <p>"For those who are pregnant, their term is until they deliver" (Surah al-Talaq 65:4). After talaq or khula, every madhab agrees the iddat ends at birth, however soon or late. For a widow, the four Sunni schools also end it at birth: Subay'ah al-Aslamiyyah gave birth a short time after her husband died and the Prophet (peace be upon him) allowed her to remarry (Muslim 1484). Shia Ja'fari fiqh, following Imam Ali, makes the pregnant widow wait for whichever is longer: the birth or four months and ten days. The calculator shows that date too.</p>
 <h2>Iddat kitne din ki hoti hai?</h2>
-<p>Mukhtasar jawab: <strong>bewa ki iddat 4 mahine 10 din</strong> hai, yani 130 din, agar shohar ki wafat Islami mahine ki pehli tareekh ko na hui ho. <strong>Talaq ki iddat 3 haiz</strong> (Hanafi), jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine, yani 90 din. <strong>Hamla aurat ki iddat bachay ki paidaish tak</strong> hai. Rukhsati se pehle talaq ho jaye to koi iddat nahi. <strong>Khula ki iddat</strong> Hanafi fiqh mein talaq jaisi, yani 3 haiz, aur Ahl-e-Hadith ulama ke nazdeek 1 haiz hai.</p>
+<p>Mukhtasar jawab: <strong>bewa ki iddat 4 mahine 10 din</strong> hai, yani 130 din, agar shohar ki wafat Islami mahine ki pehli tareekh ko na hui ho. <strong>Talaq ki iddat 3 haiz</strong> (Hanafi), jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine, yani 90 din. <strong>Hamla aurat ki iddat bachay ki paidaish tak</strong> hai (Ja'fari fiqh mein hamla bewa ke liye paidaish ya 4 mahine 10 din, jo baad mein ho). Rukhsati se pehle talaq ho jaye to koi iddat nahi. <strong>Khula ki iddat</strong> Hanafi fiqh mein talaq jaisi, yani 3 haiz, aur Ahl-e-Hadith ulama ke nazdeek 1 haiz hai.</p>
 <p>Iddat ki muddat shohar ki wafat ya talaq ke waqt se shuru hoti hai, khabar milne ke waqt se nahi. Fiqh-e-Jafaria mein farq hai: shohar wafat ke waqt ghair-hazir ho to bewa ki iddat khabar milne ke din se shuru hoti hai. Upar calculator mein tareekh daal kar dekh lein ke aap ki iddat kis din khatam ho gi. Urdu mein yahi calculator: <a href="/iddat-calculator-urdu/">عدت کیلکولیٹر</a>.</p>
 <h2>What is not allowed during iddat</h2>
 <ul>
@@ -69,7 +69,7 @@ function myzt_content_iddat_qurbani() {
 HTML
 			. $author . '[myzt_related slugs="iddat-calculator-urdu,haq-mehr-calculator,wife-husband-share-in-inheritance,wirasat-calculator"]',
 		'faq'      => array(
-			array( 'q' => 'Iddat kitne din ki hoti hai?', 'a' => 'Bewa ki iddat 4 mahine 10 din (130 din), talaq ki iddat 3 haiz, haiz na aata ho to 3 mahine (90 din), aur hamla ki iddat bachay ki paidaish tak.' ),
+			array( 'q' => 'Iddat kitne din ki hoti hai?', 'a' => 'Bewa ki iddat 4 mahine 10 din (130 din), talaq ki iddat 3 haiz, haiz na aata ho to 3 mahine (90 din), aur hamla ki iddat bachay ki paidaish tak (Ja\'fari fiqh mein hamla bewa ke liye paidaish ya 4 mahine 10 din, jo baad mein ho).' ),
 			array( 'q' => 'Talaq ki iddat kitne din hai?', 'a' => 'Talaq ki iddat dinon mein nahi, 3 haiz (Hanafi) mein ginti hai, jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine (90 din), aur hamla ki bachay ki paidaish tak. Upar calculator aap ki tareekhon se andaza deta hai.' ),
 			array( 'q' => 'How many days is the iddat after a husband\'s death?', 'a' => 'Four Islamic months and ten days. If the death was not on the 1st of an Islamic month, Hanafi scholars count 130 days.' ),
 			array( 'q' => 'What is the iddat period after divorce?', 'a' => 'Three menstrual cycles (Hanafi, Hanbali and most Ahl-e-Hadith scholars) or three times of purity (Shafi\'i, Maliki and Ja\'fari fiqh). Three months for a woman with no periods, and until birth for a pregnant woman.' ),
@@ -92,14 +92,14 @@ HTML
 		'hub'     => 'zakat-calculator-urdu',
 		'llms'    => true,
 		'content' => $open . <<<'HTML'
-[myzt_answer q="عدت کی مدت کتنی ہے؟"]بیوہ کی عدت چار اسلامی مہینے دس دن ہے، یعنی 130 دن، اگر وفات اسلامی مہینے کی پہلی تاریخ کو نہ ہوئی ہو۔ طلاق یا خلع کے بعد عدت تین حیض (تین قروء) ہے، اور جس عورت کو حیض نہ آتا ہو اس کی تین مہینے۔ حاملہ کی عدت بچے کی پیدائش پر ختم ہوتی ہے۔ رخصتی (ملاپ) سے پہلے طلاق ہو جائے تو کوئی عدت نہیں۔[/myzt_answer]
+[myzt_answer q="عدت کی مدت کتنی ہے؟"]بیوہ کی عدت چار اسلامی مہینے دس دن ہے، یعنی 130 دن، اگر وفات اسلامی مہینے کی پہلی تاریخ کو نہ ہوئی ہو۔ طلاق یا خلع کے بعد عدت تین حیض (تین قروء) ہے، اور جس عورت کو حیض نہ آتا ہو اس کی تین مہینے۔ حاملہ کی عدت بچے کی پیدائش پر ختم ہوتی ہے؛ فقہ جعفری میں حاملہ بیوہ کے لیے پیدائش یا چار مہینے دس دن، جو بعد میں ہو۔ رخصتی (ملاپ) سے پہلے طلاق ہو جائے تو کوئی عدت نہیں۔[/myzt_answer]
 <p>اپنا مسلک اور صورت چنیں، تاریخ لکھیں، اور کیلکولیٹر بتا دے گا کہ عدت کس دن ختم ہوگی، ہجری اور عیسوی دونوں تاریخوں میں۔ طلاق کی صورت میں یہ عورت کی اپنی ماہواری کی تاریخوں سے اندازہ لگاتا ہے، کیونکہ قرآن نے یہ عدت دنوں میں نہیں بلکہ حیض میں بتائی ہے۔ آپ کا لکھا کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔</p>
 [zakat_iddat]
 <h2>بیوہ کی عدت</h2>
 <p>"اور تم میں سے جو لوگ وفات پا جائیں اور بیویاں چھوڑ جائیں، وہ بیویاں اپنے آپ کو چار مہینے دس دن روکے رکھیں" (سورۃ البقرہ 2:234، Surah al-Baqarah 2:234)۔ یہ ہر بیوہ پر ہے، جوان ہو یا بوڑھی، رخصتی ہوئی ہو یا نہیں، اور ماہواری آتی ہو یا نہیں۔ صرف حمل سے یہ حکم بدلتا ہے۔</p>
 <ul>
 <li><strong>اگر وفات اسلامی مہینے کی پہلی تاریخ کو ہوئی</strong> تو چار مہینے چاند کے حساب سے گنے جائیں گے اور دس دن مزید۔</li>
-<li><strong>کسی اور تاریخ کو وفات ہوئی</strong> تو امام ابو حنیفہؒ کے نزدیک ہر مہینہ 30 دن کا ہوگا، یعنی عدت 130 دن۔ بعض علما صرف پہلا ادھورا مہینہ دنوں سے پورا کرتے ہیں؛ فرق زیادہ سے زیادہ ایک دو دن کا ہے۔</li>
+<li><strong>کسی اور تاریخ کو وفات ہوئی</strong> تو امام ابو حنیفہؒ کے نزدیک ہر مہینہ 30 دن کا ہوگا، یعنی عدت 130 دن۔ اکثر شافعی، مالکی اور حنبلی علما صرف پہلا ادھورا مہینہ دنوں سے پورا کرتے ہیں اور باقی چاند سے گنتے ہیں، جس سے عدت 3 دن تک پہلے ختم ہو سکتی ہے۔ آیت اللہ سیستانی کے نزدیک بھی لازم یہی ہے (ادھورا مہینہ 30 دن تک)، اور 130 دن بہتر احتیاط ہے (<a href="https://www.sistani.org/arabic/book/16/894/" rel="noopener" target="_blank">منہاج الصالحین، مسئلہ 579</a>)۔ کیلکولیٹر ہر مسلک میں لمبی گنتی دکھاتا ہے۔</li>
 <li><strong>سنی مسالک میں عدت وفات کے وقت سے شروع ہوتی ہے،</strong> چاہے بیوی کو خبر بعد میں ملے۔ <strong>فقہ جعفری میں</strong> شوہر وفات کے وقت کہیں اور ہو تو عدت خبر ملنے کے دن سے شروع ہوتی ہے (آیت اللہ سیستانی، <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">مسئلہ 2538</a>)۔</li>
 <li><strong>عدت اسی وقت ختم ہوتی ہے</strong> جس وقت وفات ہوئی تھی، مثلاً صبح 10 بجے وفات ہوئی تو آخری دن صبح 10 بجے۔</li>
 </ul>
@@ -126,7 +126,7 @@ HTML
 HTML
 			. $author . '[myzt_related slugs="haq-mehr-calculator-urdu,wirasat-calculator-urdu,iddat-calculator,zakat-calculator-urdu"]' . $close,
 		'faq'     => array(
-			array( 'q' => 'عدت کتنے دن کی ہوتی ہے؟', 'a' => 'بیوہ کی عدت چار مہینے دس دن (130 دن)، طلاق کی تین حیض، حیض نہ آتا ہو تو تین مہینے (90 دن)، اور حاملہ کی بچے کی پیدائش تک۔' ),
+			array( 'q' => 'عدت کتنے دن کی ہوتی ہے؟', 'a' => 'بیوہ کی عدت چار مہینے دس دن (130 دن)، طلاق کی تین حیض، حیض نہ آتا ہو تو تین مہینے (90 دن)، اور حاملہ کی بچے کی پیدائش تک (فقہ جعفری میں حاملہ بیوہ کے لیے پیدائش یا چار مہینے دس دن، جو بعد میں ہو)۔' ),
 			array( 'q' => 'بیوہ کی عدت کب شروع ہوتی ہے؟', 'a' => 'سنی مسالک میں شوہر کی وفات کے وقت سے، چاہے خبر بعد میں ملے۔ فقہ جعفری میں شوہر کہیں اور ہو تو خبر ملنے کے دن سے (سیستانی، مسئلہ 2538)۔' ),
 			array( 'q' => 'خلع کی عدت کتنی ہے؟', 'a' => 'حنفی، شافعی اور مالکی مسالک میں طلاق کی طرح تین حیض؛ اہلِ حدیث علما کے نزدیک ایک حیض۔' ),
 			array( 'q' => 'کیا رخصتی سے پہلے طلاق پر عدت ہے؟', 'a' => 'نہیں (سورۃ الاحزاب 33:49)، سوائے اس کے کہ میاں بیوی تنہائی میں اکٹھے ہوئے ہوں، جسے حنفی اور حنبلی علما ملاپ کی طرح مانتے ہیں۔' ),
