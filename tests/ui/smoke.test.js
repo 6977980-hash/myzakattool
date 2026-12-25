@@ -398,7 +398,9 @@ test('iddat: widow 130 days, talaq by the woman\'s cycle per madhab, khula one p
 	assert.match(await i.locator('[data-out]').textContent(), /first day of her last period/);
 	await setDate('input[data-i="lastPeriod"]', '2026-10-05');
 	assert.match(await i.locator('[data-out]').textContent(), /3 January 2027/);
-	assert.match(await i.locator('[data-out]').textContent(), /16 January 2027/); // MFLO s. 7: 90 days
+	assert.doesNotMatch(await i.locator('[data-out]').textContent(), /16 January 2027/); // no law date before the notice date is given
+	await setDate('input[data-i="notice"]', '2026-10-18');
+	assert.match(await i.locator('[data-out]').textContent(), /16 January 2027/); // MFLO s. 7: 90 days from the notice
 	await i.locator('[data-mz="shafii"]').click();
 	assert.match(await i.locator('[data-out]').textContent(), /28 December 2026/);
 	await i.locator('[data-mz="ahlehadith"]').click();
@@ -729,5 +731,44 @@ test('livestock: madhab choice changes camels above 120 and Ja\'fari sheep (SUG-
 	await u.locator('[data-u="madhab"][data-v="shafii"]').click();
 	await u.locator('input[data-n="camels"]').fill('125');
 	assert.match(await u.locator('[data-out]').textContent(), /3 × she-camel in its 3rd year/);
+	await ctx.close();
+});
+
+test('the result states the lunar-year condition only when zakat is due (audit M-1)', async () => {
+	const { page, ctx, errors } = await open();
+	await typeIt(page, '10 lakh cash');
+	assert.match(await calc(page).locator('.myzt-res').first().textContent(), /If a full lunar year \(hawl\) has passed/);
+	await typeIt(page, '100 rupees cash');
+	assert.doesNotMatch(await calc(page).locator('.myzt-res').first().textContent(), /If a full lunar year/);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});
+
+test('typed home, negative and foreign amounts are explained, not added (audit M-12)', async () => {
+	const { page, ctx, errors } = await open();
+	await typeIt(page, 'ghar 1 crore, 5 lakh cash');
+	assert.match(await calc(page).textContent(), /A home or car for your own use carries no zakat/);
+	await typeIt(page, '-500000 cash');
+	assert.match(await calc(page).textContent(), /written with a minus/);
+	await typeIt(page, '100 dollars');
+	assert.match(await calc(page).textContent(), /another currency/);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});
+
+test('iddat: contradictory answers are questioned; the Ja\'fari widow sees the news-of-death note (audit M-2, M-5)', async () => {
+	const { page, ctx, errors } = await open();
+	const i = page.locator('.myzt-iddat'), out = () => i.locator('[data-out]').textContent();
+	await i.locator('input[data-i="start"]').fill('2026-10-18');
+	await i.locator('input[data-i="start"]').dispatchEvent('change');
+	assert.doesNotMatch(await out(), /ruling 2538/);
+	await i.locator('[data-mz="jafari"]').click();
+	assert.match(await out(), /ruling 2538/);
+	await i.locator('[data-ik="kind"][data-v="talaq"]').click();
+	await i.locator('input[data-i="pregnant"]').check();
+	await i.locator('input[data-i="consummated"]').uncheck();
+	assert.match(await out(), /contradict each other/);
+	assert.doesNotMatch(await out(), /No iddat/);
+	assert.deepEqual(errors, []);
 	await ctx.close();
 });

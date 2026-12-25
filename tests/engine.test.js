@@ -261,3 +261,25 @@ test('parser: karat right after "gold", unlabelled money, debts owed, Urdu scrip
 	assert.deepEqual(E.parseTextDetail('2 lakh ka sona').unplaced, [{ amount: 200000, unit: null }]);
 	assert.deepEqual(E.parseTextDetail('').values, {});
 });
+
+test('text box: home, car, minus, "nahi" and other currencies do not become cash (audit M-12)', () => {
+	const P = E.parseTextDetail;
+	const why = (t, c) => P(t, c).unplaced.map((x) => [x.amount, x.why]);
+	assert.deepEqual(P('ghar 1 crore').values, {});
+	assert.deepEqual(why('ghar 1 crore'), [[1e7, 'own']]);
+	assert.deepEqual(why('car 20 lakh'), [[2e6, 'own']]);
+	assert.deepEqual(P('ghar 1 crore, cash 5 lakh').values, { cash: 5e5 });
+	assert.deepEqual(P('ghar mein 1 lakh cash').values, { cash: 1e5 });
+	assert.deepEqual(P('20 lakh house loan').values, { debts: 2e6 });
+	assert.deepEqual(P('ghar ka qarz 20 lakh').values, { debts: 2e6 });
+	assert.deepEqual(why('-500000 cash'), [[5e5, 'no']]);
+	assert.deepEqual(why('minus 5 lakh cash'), [[5e5, 'no']]);
+	assert.deepEqual(P('minus 2 lakh qarz').values, { debts: 2e5 });
+	assert.deepEqual(P('cash - 5 lakh').values, { cash: 5e5 });
+	assert.deepEqual(why('10 lakh cash nahi hai'), [[1e6, 'no']]);
+	assert.deepEqual(P('5 lakh cash hai qarz nahi hai').values, { cash: 5e5 });
+	assert.deepEqual(P('1e6 cash').values, { cash: 1e6 });
+	assert.deepEqual(why('100 dollars', 'PKR'), [[100, 'fx']]);
+	assert.deepEqual(P('100 dollars', 'USD').values, { cash: 100 });
+	assert.deepEqual(P('5,00,000 cash 22 karat sona 5 tola').values, { cash: 5e5, gold: { weight: 5, unit: 'tola', karat: 22 } });
+});

@@ -288,7 +288,7 @@ HTML
 <ul>
 <li><strong>Agar wafat Islami mahine ki pehli tareekh ko hui</strong> to 4 mahine chaand se gine jate hain aur 10 din jor diye jate hain.</li>
 <li><strong>Agar kisi aur din hui</strong> to Imam Abu Hanifa ke nazdeek har mahina 30 din ka gina jata hai, yani poore 130 din. Kuch ulama sirf pehle adhoore mahine ko dinon se poora karte hain; farq zyada se zyada aik do din ka hai.</li>
-<li><strong>Iddat wafat ke waqt se shuru hoti hai,</strong> khabar milne se nahi. Agar khabar 130 din ke baad mile to iddat pehle hi poori ho chuki.</li>
+<li><strong>Sunni maslakon mein iddat wafat ke waqt se shuru hoti hai,</strong> khabar milne se nahi. Agar khabar 130 din ke baad mile to iddat pehle hi poori ho chuki. <strong>Fiqh-e-Jafaria mein</strong> shohar wafat ke waqt ghair-hazir ho to iddat khabar milne ke din se shuru hoti hai (Ayatollah Sistani, <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">masla 2538</a>).</li>
 </ul>
 <p><strong>Misaal:</strong> shohar ki wafat 15 March 2026 ko hui (26 Ramazan 1447, mahine ki pehli tareekh nahi). Hanafi hisab se 130 din: iddat <strong>23 July 2026</strong> ko khatam hoti hai, usi waqt jis waqt wafat hui thi.</p>
 <p>Bewa iddat mein sog (ihdad) karti hai: zeenat, khushbu, mehndi aur shokh zevar se bachti hai (Bukhari 1280), aur jahan mumkin ho shohar wale ghar mein rehti hai (Abu Dawud 2300). Hanafi ulama ne us bewa ko jise rozi kamani ho, din mein bahar jane aur raat ghar wapas aane ki ijazat di hai.</p>
@@ -306,7 +306,7 @@ HTML
 <h2>Hamal ki halat mein iddat</h2>
 <p>"Aur hamal walion ki iddat yeh hai ke bacha paida ho jaye" (Surah at-Talaq 65:4). Talaq ya khula ke baad har maslak mein iddat paidaish par khatam hoti hai, chahe jaldi ho ya der se. Bewa ke liye bhi chaaron Sunni maslak paidaish par iddat khatam karte hain (Subay'ah Aslamiyyah ki hadith, Muslim 1484). Shia Ja'fari fiqh mein hamla bewa do mein se jo muddat lambi ho woh guzarti hai: paidaish ya 4 mahine 10 din.</p>
 <h2>Pakistan ka qanoon: 90 din ka notice</h2>
-<p>Muslim Family Laws Ordinance 1961 ki dafa 7 ke tehat talaq dene wala shohar Union Council ke chairman ko likhit notice deta hai aur biwi ko us ki copy. Qanooni tor par talaq notice milne ke 90 din baad muasir hoti hai, aur hamal ho to paidaish ke baad, agar woh baad mein ho. Calculator yeh 90 din wali tareekh bhi dikhata hai. Yeh qanooni tareekh hai, fiqhi iddat ki jagah nahi; apne case ke liye wakeel se poochen.</p>
+<p>Muslim Family Laws Ordinance 1961 ki dafa 7 ke tehat talaq dene wala shohar Union Council ke chairman ko likhit notice deta hai aur biwi ko us ki copy. Qanooni tor par talaq notice milne ke 90 din baad muasir hoti hai, aur hamal ho to paidaish ke baad, agar woh baad mein ho. Calculator mein notice milne ki tareekh likhen to yeh 90 din wali tareekh bhi aa jati hai. Yeh qanooni tareekh hai, fiqhi iddat ki jagah nahi; apne case ke liye wakeel se poochen.</p>
 <h2>Iddat mein kya mana hai?</h2>
 <ul>
 <li><strong>Naya nikah:</strong> iddat mein nikah sahih nahi (2:235). Bewa ko ishare mein paigham diya ja sakta hai, khula paigham ya waada nahi.</li>
@@ -330,7 +330,7 @@ HTML
 				array( 'q' => 'Talaq ki iddat kitne din ki hoti hai?', 'a' => 'Haiz wali aurat ki 3 haiz (Hanafi, Hanbali, aksar Ahl-e-Hadith) ya 3 tuhr (Shafi\'i, Maliki, Ja\'fari), jo aam tor par do se teen mahine banti hai. Haiz na aata ho to 3 mahine (90 din), aur hamal ho to paidaish tak.' ),
 				array( 'q' => 'Khula ki iddat kitni hai?', 'a' => 'Hanafi, Shafi\'i aur Maliki fiqh mein talaq jaisi, yani 3 haiz ya tuhr. Ahl-e-Hadith ulama ke nazdeek 1 haiz.' ),
 				array( 'q' => 'Kya rukhsati se pehle talaq ki iddat hoti hai?', 'a' => 'Nahi, agar milap ya (Hanafi aur Hanbali fiqh mein) sahih khalwat na hui ho (Surah al-Ahzab 33:49). Bewa ki iddat rukhsati ke baghair bhi hai.' ),
-				array( 'q' => 'Iddat kab se shuru hoti hai?', 'a' => 'Wafat ya talaq ke waqt se, chahe aurat ko khabar baad mein mile.' ),
+				array( 'q' => 'Iddat kab se shuru hoti hai?', 'a' => 'Sunni maslakon mein wafat ya talaq ke waqt se, chahe aurat ko khabar baad mein mile. Fiqh-e-Jafaria mein ghair-hazir shohar ki bewa ki iddat khabar milne ke din se shuru hoti hai.' ),
 				array( 'q' => '130 din ki iddat kis ke liye hai?', 'a' => 'Us bewa ke liye jis ke shohar ki wafat Islami mahine ki pehli tareekh ke ilawa kisi din hui: 4 mahine × 30 din + 10 din = 130 din.' ),
 			),
 		),

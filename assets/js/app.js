@@ -27,6 +27,7 @@
 			quickPh: 'Type it: "3 tola gold, 5 lakh cash and 1 lakh loan"', quickPhS: 'e.g. 3 tola gold, 5 lakh cash', fill: 'Fill',
 			filled: 'Filled from your text. Please check the fields below.', notUnderstood: 'Could not read that. Try: 3 tola gold, 2 lakh bank',
 			fillCash: 'No kind was named for %s, so it was taken as cash.', fillUnplaced: 'Could not place: %s. Please enter it in the right box below.',
+			fill_own: 'Not counted: %s. A home or car for your own use carries no zakat. If it is for sale, enter it under property or trade goods.', fill_no: 'Not counted: %s, because it was written with a minus or "not". Enter it below if you do have it.', fill_fx: 'Not counted: %s, because it is in another currency than the one chosen. Convert it, or change the currency above.',
 			fillCheck: 'Please check: %s? That is more than 1,000 tola, so it was not filled.',
 			askWorn_gold: 'Is this gold jewellery that is worn?', askWorn_silver: 'Is this silver jewellery that is worn?', askYes: 'Yes, worn', askNo: 'No, kept',
 			karatAssumed: 'Karat assumed: %sK. Tap the right one if different.', addPiece: '+ Add another piece', piece: 'Piece', removePiece: 'Remove',
@@ -51,7 +52,7 @@
 			h_goldWorn: 'Madhabs differ on worn jewellery; the result explains.', h_stock: 'Value at current selling price.',
 			karat: 'Karat', me: 'Me', addPerson: '+ Family member', personName: 'Name', remove: 'Remove',
 			family: 'Family total', yourZakat: 'Your zakat', zakatFor: 'Zakat for',
-			due: 'Above nisab, zakat is due', notDue: 'Below nisab, zakat is not due', khumsBadge: 'No zakat on these assets per Ayatollah Sistani; see khums',
+			due: 'Above nisab, zakat is due', dueHawl: 'If a full lunar year (hawl) has passed since you first reached the nisab. If not, zakat is due when that year is complete.', notDue: 'Below nisab, zakat is not due', khumsBadge: 'No zakat on these assets per Ayatollah Sistani; see khums',
 			l_money: 'Cash, bank and trade wealth', l_goldKept: 'Gold (kept)', l_goldWorn: 'Gold jewellery (worn)',
 			l_silverKept: 'Silver (kept)', l_silverWorn: 'Silver jewellery (worn)', l_debts: 'Debts deducted',
 			l_gold: 'Gold', l_silver: 'Silver', l_total: 'Zakatable wealth', l_rate: '× 2.5%', why: 'why?',
@@ -106,13 +107,19 @@
 			id_noneK: 'No iddat: the marriage was not consummated and husband and wife were never alone together in private (Quran 33:49). If a mehr was fixed, half of it is due.',
 			id_noneMeno: 'No iddat after divorce for a woman whose periods have stopped with age, according to Ayatollah Sistani.',
 			id_n_death_any: 'A widow keeps this iddat even if the marriage was never consummated. During it she stays in her marital home where she can, and avoids adornment, perfume and remarriage.',
+			id_n_death_jafari: 'A widow keeps this iddat even if the marriage was never consummated. During it she avoids adornment, perfume and remarriage. According to Ayatollah Sistani (rulings 2535 to 2539) she is not forbidden to leave her home.',
+			id_n_jafari_news: 'If the husband was away when he died, Ja\'fari fiqh starts this iddat on the day the wife learns of his death (Sistani, ruling 2538). In that case enter that day above as the date. Confirm with your marja\'s office.',
+			id_conflict: 'These two answers contradict each other: she is marked pregnant, but the marriage is marked as not consummated. Correct one of them. If she is pregnant by her husband, tick consummated: the iddat then lasts until the birth (Quran 65:4). If in doubt, ask a mufti.',
+			id_notice: 'Date the Union Council chairman received the written notice (Pakistan only, optional)',
+			id_lawAsk: 'Enter the date of that notice above to see the legal date.', id_lawOn: 'From the date you entered, that is',
+			id_n_notice_early: 'The notice date is before the talaq or khula. Check the two dates.',
 			id_n_khula_one: "Ahl-e-Hadith scholars give khula an iddat of one period, from the hadith of the wife of Thabit ibn Qays (Abu Dawud 2229, Tirmidhi 1185). The Hanafi, Shafi'i and Maliki schools count three, as for talaq.",
 			id_n_khula_hanbali: 'The Hanbali madhab counts three periods for khula; Imam Ahmad also has a narration of one period, which Ibn Taymiyyah preferred.',
 			id_n_in_period: 'The talaq fell during a period, so that period does not count towards the iddat.',
 			id_n_estimate: 'This is an estimate from the dates you entered. The iddat really ends with her actual periods, so go by those.',
 			id_n_jafari_later: 'If the baby is born after this date, the iddat lasts until the birth.',
 			id_needPeriod: 'Enter the first day of her last period (on or before the talaq) to estimate the end date.',
-			id_law: 'Pakistan law (MFLO 1961, section 7): a talaq or khula takes effect 90 days after the written notice reaches the Union Council chairman. With notice on the same day, that is',
+			id_law: 'Pakistan law (MFLO 1961, section 7): a talaq or khula takes effect 90 days after the written notice reaches the Union Council chairman.',
 			id_lawP: 'If she is pregnant, it takes effect at the birth if that comes later.',
 			id_ics: 'Add the end date to my calendar', id_calTitle: 'Iddat ends',
 			id_note: 'Nothing you enter is saved or sent. Islamic months are lunar; a Hijri date can differ by a day with your country\'s moon sighting.',
@@ -191,6 +198,7 @@
 			quickPh: 'لکھیں: 3 tola sona, 5 lakh cash aur 1 lakh qarz', quickPhS: 'مثلاً: 3 tola sona, 5 lakh cash', fill: 'بھریں',
 			filled: 'آپ کی تحریر سے خانے بھر دیے گئے۔ نیچے چیک کر لیں۔', notUnderstood: 'سمجھ نہیں آیا۔ ایسے لکھیں: 3 tola sona, 2 lakh bank',
 			fillCash: '%s کے ساتھ قسم نہیں لکھی تھی، اس لیے اسے نقد مانا گیا۔', fillUnplaced: 'یہ کہیں نہیں لگ سکا: %s۔ نیچے صحیح خانے میں لکھ دیں۔',
+			fill_own: 'شامل نہیں کیا: %s۔ اپنے استعمال کے گھر یا گاڑی پر زکوٰۃ نہیں۔ بیچنے کے لیے ہو تو پلاٹ یا مالِ تجارت میں لکھیں۔', fill_no: 'شامل نہیں کیا: %s، کیونکہ اس کے ساتھ منفی یا "نہیں" لکھا ہے۔ یہ رقم آپ کے پاس ہے تو نیچے لکھ دیں۔', fill_fx: 'شامل نہیں کیا: %s، کیونکہ یہ چنی ہوئی کرنسی میں نہیں۔ تبدیل کر کے لکھیں یا اوپر کرنسی بدلیں۔',
 			fillCheck: 'ذرا چیک کریں: %s؟ یہ 1,000 تولہ سے زیادہ ہے، اس لیے نہیں بھرا گیا۔',
 			askWorn_gold: 'کیا یہ سونا پہنا جانے والا زیور ہے؟', askWorn_silver: 'کیا یہ چاندی پہنا جانے والا زیور ہے؟', askYes: 'جی ہاں، پہنا جاتا ہے', askNo: 'نہیں، رکھا ہوا ہے',
 			karatAssumed: 'قیراط %sK مانا گیا۔ مختلف ہو تو صحیح پر ٹیپ کریں۔', addPiece: '+ ایک اور چیز', piece: 'چیز', removePiece: 'ہٹائیں',
@@ -214,7 +222,7 @@
 			h_goldWorn: 'پہنے ہوئے زیور پر مسالک کا اختلاف ہے، نتیجے میں وضاحت ہے۔', h_stock: 'موجودہ فروخت کی قیمت لکھیں۔',
 			karat: 'قیراط', me: 'میں', addPerson: '+ گھر کا فرد', personName: 'نام', remove: 'ہٹائیں',
 			family: 'گھر کا کل', yourZakat: 'آپ کی زکوٰۃ', zakatFor: 'زکوٰۃ برائے',
-			due: 'نصاب سے زیادہ، زکوٰۃ فرض ہے', notDue: 'نصاب سے کم، زکوٰۃ فرض نہیں', khumsBadge: 'آیت اللہ سیستانی کے مطابق ان چیزوں پر زکوٰۃ نہیں؛ خمس دیکھیں',
+			due: 'نصاب سے زیادہ، زکوٰۃ فرض ہے', dueHawl: 'بشرطیکہ نصاب کا مالک ہوئے پورا قمری سال (حول) گزر چکا ہو۔ سال پورا نہ ہوا ہو تو زکوٰۃ سال پورا ہونے پر فرض ہوگی۔', notDue: 'نصاب سے کم، زکوٰۃ فرض نہیں', khumsBadge: 'آیت اللہ سیستانی کے مطابق ان چیزوں پر زکوٰۃ نہیں؛ خمس دیکھیں',
 			l_money: 'نقد، بینک اور تجارتی مال', l_goldKept: 'سونا (رکھا ہوا)', l_goldWorn: 'سونے کا زیور (پہنا ہوا)',
 			l_silverKept: 'چاندی (رکھی ہوئی)', l_silverWorn: 'چاندی کا زیور (پہنا ہوا)', l_debts: 'قرض منہا',
 			l_gold: 'سونا', l_silver: 'چاندی', l_total: 'قابلِ زکوٰۃ مال', l_rate: '× 2.5%', why: 'کیوں؟',
@@ -269,13 +277,19 @@
 			id_noneK: 'عدت نہیں: نہ ملاپ ہوا اور نہ میاں بیوی کبھی تنہائی میں اکٹھے ہوئے (سورۃ الاحزاب 33:49)۔ اگر مہر مقرر تھا تو اس کا آدھا ادا کرنا ہوگا۔',
 			id_noneMeno: 'آیت اللہ سیستانی کے مطابق جس عورت کی ماہواری عمر کی وجہ سے بند ہو چکی ہو، اس پر طلاق کی عدت نہیں۔',
 			id_n_death_any: 'بیوہ یہ عدت گزارے گی چاہے ملاپ نہ ہوا ہو۔ عدت میں جہاں تک ممکن ہو شوہر کے گھر میں رہے، اور زیب و زینت، خوشبو اور دوسرے نکاح سے بچے۔',
+			id_n_death_jafari: 'بیوہ یہ عدت گزارے گی چاہے ملاپ نہ ہوا ہو۔ عدت میں زیب و زینت، خوشبو اور دوسرے نکاح سے بچے۔ آیت اللہ سیستانی (مسائل 2535 تا 2539) کے مطابق اس کا گھر سے نکلنا حرام نہیں۔',
+			id_n_jafari_news: 'اگر شوہر وفات کے وقت کہیں اور تھا تو فقہ جعفری میں یہ عدت اس دن سے شروع ہوتی ہے جس دن بیوی کو وفات کی خبر ملے (سیستانی، مسئلہ 2538)۔ ایسی صورت میں اوپر وہی تاریخ لکھیں۔ اپنے مرجع کے دفتر سے تصدیق کریں۔',
+			id_conflict: 'یہ دو جواب آپس میں ٹکراتے ہیں: عورت حاملہ لکھی ہے مگر ملاپ نہیں ہوا۔ ایک جواب درست کریں۔ اگر وہ شوہر سے حاملہ ہے تو ملاپ والے خانے پر نشان لگائیں: پھر عدت بچے کی پیدائش تک ہے (سورۃ الطلاق 65:4)۔ شک ہو تو مفتی صاحب سے پوچھیں۔',
+			id_notice: 'یونین کونسل کے چیئرمین کو تحریری نوٹس ملنے کی تاریخ (صرف پاکستان، اختیاری)',
+			id_lawAsk: 'قانونی تاریخ دیکھنے کے لیے اوپر نوٹس کی تاریخ لکھیں۔', id_lawOn: 'آپ کی لکھی تاریخ سے یہ دن ہے',
+			id_n_notice_early: 'نوٹس کی تاریخ طلاق یا خلع سے پہلے کی ہے۔ دونوں تاریخیں دیکھ لیں۔',
 			id_n_khula_one: 'اہلِ حدیث علما خلع کی عدت ایک حیض بتاتے ہیں، ثابت بن قیسؓ کی بیوی کی حدیث کی بنا پر (ابو داؤد 2229، ترمذی 1185)۔ حنفی، شافعی اور مالکی مسالک میں طلاق کی طرح تین ہیں۔',
 			id_n_khula_hanbali: 'حنبلی مسلک میں خلع کی عدت تین حیض ہے؛ امام احمدؒ سے ایک حیض کی روایت بھی ہے، جسے ابن تیمیہؒ نے ترجیح دی۔',
 			id_n_in_period: 'طلاق ماہواری کے دنوں میں ہوئی، اس لیے وہ ماہواری عدت میں شمار نہیں ہوگی۔',
 			id_n_estimate: 'یہ آپ کی لکھی ہوئی تاریخوں سے اندازہ ہے۔ عدت اصل میں عورت کی حقیقی ماہواری کے مطابق ختم ہوتی ہے، اسی کو دیکھیں۔',
 			id_n_jafari_later: 'اگر بچہ اس تاریخ کے بعد پیدا ہو تو عدت پیدائش تک رہے گی۔',
 			id_needPeriod: 'اختتام کا اندازہ لگانے کے لیے طلاق سے پہلے (یا اسی دن) کی آخری ماہواری کا پہلا دن لکھیں۔',
-			id_law: 'پاکستانی قانون (عائلی قوانین آرڈیننس 1961، دفعہ 7): طلاق یا خلع یونین کونسل کے چیئرمین کو تحریری نوٹس ملنے کے 90 دن بعد مؤثر ہوتی ہے۔ اسی دن نوٹس دیا جائے تو یہ تاریخ ہے',
+			id_law: 'پاکستانی قانون (عائلی قوانین آرڈیننس 1961، دفعہ 7): طلاق یا خلع یونین کونسل کے چیئرمین کو تحریری نوٹس ملنے کے 90 دن بعد مؤثر ہوتی ہے۔',
 			id_lawP: 'اگر عورت حاملہ ہو اور پیدائش بعد میں ہو تو طلاق پیدائش پر مؤثر ہوگی۔',
 			id_ics: 'اختتام کی تاریخ کیلنڈر میں شامل کریں', id_calTitle: 'عدت ختم',
 			id_note: 'آپ کا لکھا کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔ اسلامی مہینے قمری ہیں؛ آپ کے ملک کی رؤیتِ ہلال سے ہجری تاریخ میں ایک دن کا فرق ہو سکتا ہے۔',
@@ -1009,7 +1023,8 @@
 			var html = '<div class="myzt-due">' + esc(st.persons.length > 1 ? t('zakatFor') + ' ' + (p.name || (st.active === 0 ? t('me') : '#' + (st.active + 1))) : t('yourZakat')) + ' (' + esc(mname(r.madhab)) + ')</div>' +
 				'<div class="myzt-amt">' + money(r.paid ? r.payable : r.zakat, st.currency) + '</div>' +
 				(r.paid ? '<div class="myzt-small">' + esc(t('toPay')) + ' · ' + esc(t('totalZakat')) + ' ' + money(r.zakat, st.currency) + '</div>' : '') +
-				'<div class="myzt-badge' + (r.due ? '' : ' no') + '">' + (r.due ? '✓ ' + esc(t('due')) : esc(t(r.khums ? 'khumsBadge' : 'notDue'))) + '</div>';
+				'<div class="myzt-badge' + (r.due ? '' : ' no') + '">' + (r.due ? '✓ ' + esc(t('due')) : esc(t(r.khums ? 'khumsBadge' : 'notDue'))) + '</div>' +
+				(r.due ? '<div class="myzt-small">' + esc(t('dueHawl')) + '</div>' : '');
 			ui.ask.forEach(function (k) {
 				html += '<div class="myzt-note myzt-ask" role="group" aria-label="' + esc(t('askWorn_' + k)) + '"><b>' + esc(t('askWorn_' + k)) + '</b> ' +
 					'<button type="button" class="myzt-btn" data-worn="' + k + '" data-v="1">' + esc(t('askYes')) + '</button> ' +
@@ -1207,7 +1222,7 @@
 		var TOLA_LIMIT = 1000;
 
 		function fill(text) {
-			var d = E.parseTextDetail(text), r = d.values, p = st.persons[st.active], any = false, notes = [];
+			var d = E.parseTextDetail(text, st.currency), r = d.values, p = st.persons[st.active], any = false, notes = [];
 			var worn = WORN_WORDS.test(text), kept = KEPT_WORDS.test(text);
 			// Pakistan and India: unmarked gold is usually 22K, worn or not.
 			var local22 = st.currency === 'PKR' || st.currency === 'INR' || COUNTRY === 'PK' || COUNTRY === 'IN';
@@ -1235,7 +1250,7 @@
 				}
 			});
 			d.guessedCash.forEach(function (v) { notes.push(t('fillCash').replace('%s', plain(v, st.currency))); });
-			d.unplaced.forEach(function (x) { notes.push(t('fillUnplaced').replace('%s', plain(x.amount, st.currency) + (x.unit ? ' ' + unitLabel(x.unit) : ''))); });
+			d.unplaced.forEach(function (x) { notes.push(t(x.why ? 'fill_' + x.why : 'fillUnplaced').replace('%s', plain(x.amount, st.currency) + (x.unit ? ' ' + unitLabel(x.unit) : ''))); });
 			ui.msg = [any ? t('filled') : notes.length ? '' : t('notUnderstood')].concat(notes).filter(Boolean).join(' ');
 			persist(); render();
 		}
@@ -1871,7 +1886,7 @@
 	/** Iddat end date. Nothing is saved: these are personal dates. */
 	function Iddat(root) {
 		var today = new Date().toISOString().slice(0, 10);
-		var st = { madhab: E.countryDefaults(COUNTRY).madhab, kind: 'death', start: '', pregnant: false, consummated: true, periods: 'regular', lastPeriod: '', cycle: 28, length: 6 };
+		var st = { madhab: E.countryDefaults(COUNTRY).madhab, kind: 'death', start: '', pregnant: false, consummated: true, periods: 'regular', lastPeriod: '', cycle: 28, length: 6, notice: '' };
 		function when(r) {
 			if (r.basis === 'haiz') return t('id_timeH');
 			if (r.basis === 'tuhr') return t('id_timeTuhr');
@@ -1880,7 +1895,8 @@
 		function out() {
 			if (!st.start) return '';
 			var r = E.iddat(st), h = '';
-			if (r.none) h = '<div class="myzt-due">' + esc(t(r.notes.indexOf('jafari_menopause') >= 0 ? 'id_noneMeno' : r.notes.indexOf('khalwa') >= 0 ? 'id_noneK' : 'id_noneU')) + '</div>';
+			if (r.conflict) h = '<p class="myzt-note" role="alert">' + esc(t('id_conflict')) + '</p>';
+			else if (r.none) h = '<div class="myzt-due">' + esc(t(r.notes.indexOf('jafari_menopause') >= 0 ? 'id_noneMeno' : r.notes.indexOf('khalwa') >= 0 ? 'id_noneK' : 'id_noneU')) + '</div>';
 			else if (r.byBirth) {
 				h = '<div class="myzt-due">' + esc(t('id_birth')) + '</div>';
 				if (r.end) h += '<div class="myzt-line"><span>' + esc(t('id_birthJ')) + '</span><span><b>' + esc(niceDate(r.end)) + '</b><br><span class="myzt-small">' + esc(hijri(r.end)) + '</span></span></div>';
@@ -1893,7 +1909,7 @@
 					(r.end >= today ? '<button type="button" class="myzt-btn" data-act="ics">📅 ' + esc(t('id_ics')) + '</button>' : '');
 			}
 			r.notes.forEach(function (n) { if (T.en['id_n_' + n]) h += '<p class="myzt-note">' + esc(t('id_n_' + n)) + '</p>'; });
-			if (r.law && st.kind !== 'death') h += '<p class="myzt-small">' + esc(t('id_law')) + ' <b>' + esc(niceDate(r.law)) + '</b>.' + (st.pregnant ? ' ' + esc(t('id_lawP')) : '') + '</p>';
+			if (st.kind !== 'death') h += '<p class="myzt-small">' + esc(t('id_law')) + ' ' + (r.law ? esc(t('id_lawOn')) + ' <b>' + esc(niceDate(r.law)) + '</b>.' : esc(t('id_lawAsk'))) + (st.pregnant ? ' ' + esc(t('id_lawP')) : '') + '</p>';
 			return h;
 		}
 		function seg(key, opts) {
@@ -1917,6 +1933,7 @@
 							'<div class="myzt-field"><label for="myzt-in">' + esc(t('id_len')) + '</label><input class="myzt-inp" id="myzt-in" inputmode="numeric" data-i="length" value="' + st.length + '"></div>';
 					}
 				}
+				h += '<div class="myzt-field"><label for="myzt-iw">' + esc(t('id_notice')) + '</label><input class="myzt-inp" type="date" id="myzt-iw" data-i="notice" value="' + esc(st.notice) + '"' + (st.start ? ' min="' + esc(st.start) + '"' : '') + '></div>';
 			}
 			root.innerHTML = h + '<div data-out>' + out() + '</div><p class="myzt-small">' + esc(t('id_note')) + '</p><div class="myzt-disc">' + esc(t('disc')) + '</div></div>';
 		}
@@ -1925,7 +1942,7 @@
 			var k = e.target.dataset.i;
 			if (!k) return;
 			if (e.target.type === 'checkbox') { st[k] = e.target.checked; render(); return; }
-			if (k === 'start' || k === 'lastPeriod') { st[k] = e.target.value; if (k === 'start') render(); else refresh(); }
+			if (k === 'start' || k === 'lastPeriod' || k === 'notice') { st[k] = e.target.value; if (k === 'start') render(); else refresh(); }
 		});
 		root.addEventListener('input', function (e) {
 			var k = e.target.dataset.i;

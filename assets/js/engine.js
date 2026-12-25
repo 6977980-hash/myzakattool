@@ -542,7 +542,7 @@
 		[/^(sona|sonay|sone|sonaa|gold|zevar|zewar|jewellery|jewelry|zaiwar|سونا|سونے|زیور|زیورات)$/, 'gold'],
 		[/^(chandi|chaandi|silver|چاندی)$/, 'silver'],
 		[/^(bank|account|savings|saving|بینک|اکاؤنٹ)$/, 'bank'],
-		[/^(cash|naqd|naqdi|ghar|نقد|نقدی|کیش)$/, 'cash'],
+		[/^(cash|naqd|naqdi|نقد|نقدی|کیش)$/, 'cash'],
 		// Money the visitor owes: "owe 50k", "1 lakh dena hai" (FIX-217). Money owed to them is "lena" below.
 		[/^(qarz|qarza|karz|udhar|udhaar|loan|loans|debt|debts|bill|bills|owe|owes|owed|owing|dena|deni|dene|payable|قرض|قرضہ|ادھار)$/, 'debts'],
 		[/^(business|karobar|kaarobar|dukan|stock|maal|inventory|کاروبار|دکان)$/, 'stock'],
@@ -553,6 +553,21 @@
 		[/^(lena|lenay|receivable|receivables|wapsi)$/, 'receivables'],
 		[/^(prize|bond|bonds)$/, 'prizeBonds'],
 		[/^(nsc|behbood|certificate|certificates|dsc|sarmaya)$/, 'savingsCerts'],
+	];
+	// A home or a car for own use carries no zakat: its price must not become cash ("ghar 1 crore"). "ghar mein 1 lakh" is money kept at home.
+	var OWN_USE = /^(ghar|makan|makaan|house|home|car|gari|gaari|gaadi|bike|motorcycle|گھر|مکان|گاڑی|کار|موٹرسائیکل)$/;
+	var AT_HOME = /^(mein|main|me|mai|par|pe|pay|میں|پر|پہ)$/;
+	var OF_WORD = /^(ka|ki|ke|کا|کی|کے)$/;
+	var AT = /^(at|in)$/;
+	var NOT_WORD = /^(nahi|nahin|nhi|nahee|not|نہیں)$/;
+	var MINUS_WORD = /^(minus|manfi|منفی)$/;
+	// Money in another currency is not converted: it is reported unless it is the currency of the page.
+	var FOREIGN = [
+		[/^(dollar|dollars|usd|ڈالر)$/, ['USD', 'CAD', 'AUD', 'NZD', 'SGD', 'BND']],
+		[/^(pound|pounds|gbp|sterling|پاؤنڈ)$/, ['GBP', 'EGP', 'SDG', 'LBP']],
+		[/^(euro|euros|eur|یورو)$/, ['EUR']],
+		[/^(riyal|riyals|rial|rials|sar|qar|ریال)$/, ['SAR', 'QAR', 'OMR', 'YER', 'IRR']],
+		[/^(dirham|dirhams|dhs|aed|درہم)$/, ['AED', 'MAD']],
 	];
 	// Words that only name the currency: they mean cash unless another kind (bank, qarz...) is named.
 	var CURRENCY_WORD = /^(paise|paisay|paisa|rupay|rupaye|rupees|rupee|rupaiya|rs|pkr|inr|روپے|روپیہ)$/;
@@ -609,19 +624,25 @@
 	 * -> { values: { gold: {weight:3, unit:'tola'}, cash: 500000, debts: 200000 }, guessedCash: [], unplaced: [] }
 	 * guessedCash: amounts with no kind word, taken as cash ("aur 50 hazar").
 	 * unplaced: amounts that could not be given a kind ({ amount, unit }), so the page can say so (FIX-217).
+	 * With why: 'own' (home or car), 'no' (written with a minus or "nahi"), 'fx' (another currency than the given one).
 	 */
-	function parseTextDetail(text) {
+	function parseTextDetail(text, currency) {
 		var out = {}, guessed = [], unplaced = [];
 		if (!text) return { values: out, guessedCash: guessed, unplaced: unplaced };
 		var parts = westernDigits(text).toLowerCase()
 			.replace(/(\d),(\d)/g, '$1$2')
+			.replace(/(^|[^\w.])(\d+(?:\.\d+)?)e\+?(\d{1,2})(?![\w.])/g, function (m, a, n, x) { return a + String(Math.round(parseFloat(n) * Math.pow(10, Math.min(15, x)))); })
+			// "-500000" (a minus touching its number) is not a plain amount; "- 5 lakh" with a space is a list dash.
+			.replace(/(^|[\s,;+(])[-−](?=(?:rs\.?\s*)?\d)/g, '$1 minus ')
+			.replace(/\$\s*(\d+(?:\.\d+)?)/g, '$1 dollars ').replace(/£\s*(\d+(?:\.\d+)?)/g, '$1 pounds ').replace(/€\s*(\d+(?:\.\d+)?)/g, '$1 euros ')
 			.replace(/\b(?:rs|pkr|inr)\.?\s*(?=\d)/g, '')
 			.replace(/(\d)([a-z])/g, '$1 $2')
 			.split(/\s*(?:,|;|\+|\band\b|\baur\b|\bor\b|\bphir\b|\.\s|،|۔|\sاور\s)\s*/);
+		function item(kind) { return { amount: null, unit: null, karat: null, kind: kind, weak: false, lastMul: 0, why: '' }; }
 		var items = [];
 		for (var p = 0; p < parts.length; p++) {
 			var words = spokenNumbers(parts[p].split(/[^a-z0-9.؀-ۿ]+/).filter(Boolean));
-			var cur = { amount: null, unit: null, karat: null, kind: null, weak: false, lastMul: 0 };
+			var cur = item(null), sign = false;
 			items.push(cur);
 			for (var i = 0; i < words.length; i++) {
 				var w = words[i];
@@ -639,7 +660,11 @@
 						// "gold 22k 5 tola", "22k gold 5 tola", "22k 5 tola sona": no weight yet, but the karat range and
 						// the words around it say karat, not thousand (FIX-216).
 						(cur.amount === null && n >= 9 && (cur.kind === 'gold' || after === 'gold' || (isNum(w2) && WEIGHT_UNIT[match(UNIT, words[i + 3] || '')]))));
-					if (u === 'karat' || kAsKarat) { cur.karat = n; i++; continue; }
+					if (u === 'karat' || kAsKarat) {
+						// "5 lakh cash 22 karat sona 5 tola": the karat belongs to the gold that follows, not to the finished cash.
+						if (cur.amount !== null && !cur.unit && cur.kind !== 'gold') { cur = item(null); items.push(cur); }
+						cur.karat = n; i++; continue;
+					}
 					// "5 lakh 50 hazar": a smaller amount right after a multiplied one is added to it.
 					if (cur.amount !== null && !cur.kind && !cur.weak && cur.lastMul && !u && (mul ? mul < cur.lastMul : n < cur.lastMul)) {
 						cur.amount += mul ? n * mul : n;
@@ -649,7 +674,7 @@
 					}
 					// A new amount after a complete item starts the next item ("3 tola sona 5 lakh cash").
 					if (cur.amount !== null && (cur.kind || cur.weak)) {
-						cur = { amount: null, unit: null, karat: null, kind: null, weak: false, lastMul: 0 };
+						cur = item(null);
 						items.push(cur);
 					}
 					// "3 tola 5 gram": two weights of the same thing are added.
@@ -661,21 +686,34 @@
 					}
 					// Two bare amounts in a row ("50000 20000"): the first one has no kind, keep it as its own item.
 					if (cur.amount !== null) {
-						cur = { amount: null, unit: null, karat: null, kind: null, weak: false, lastMul: 0 };
+						cur = item(null);
 						items.push(cur);
 					}
 					if (mul) { n *= mul; i++; cur.lastMul = mul; }
 					else if (u) { cur.unit = u; i++; }
 					cur.amount = n;
+					if (sign) { cur.why = 'no'; sign = false; }
 					continue;
 				}
+				if (MINUS_WORD.test(w)) { sign = true; if (cur.amount !== null) { cur = item(null); items.push(cur); } continue; }
+				if (NOT_WORD.test(w)) {
+					// "10 lakh cash nahi hai" takes the amount out; "qarz nahi 5 lakh cash" only drops the word before it.
+					if (cur.amount !== null) { cur.why = 'no'; cur.neg = true; } else if (w === 'not') cur.why = 'no'; else cur.kind = null;
+					continue;
+				}
+				var fx = match(FOREIGN, w);
+				if (fx) { cur.weak = true; if (fx.indexOf(currency) < 0) cur.why = cur.why || 'fx'; continue; }
 				if (CURRENCY_WORD.test(w)) { cur.weak = true; continue; }
-				var k = match(KEYWORDS, w);
+				var own = OWN_USE.test(w) && !AT_HOME.test(words[i + 1] || '') && !AT.test(words[i - 1] || '');
+				var k = own ? 'own' : match(KEYWORDS, w);
 				if (!k) continue;
-				if (!cur.kind) cur.kind = k;
+				if (own && cur.kind && cur.amount === null) continue; // "loan for car 5 lakh"
+				// "house loan", "ghar ka qarz", "car savings": the word after says what the amount is.
+				var prev = words[i - 1] || '', ofOwn = OWN_USE.test(prev) || (OF_WORD.test(prev) && OWN_USE.test(words[i - 2] || ''));
+				if (!cur.kind || (cur.kind === 'own' && (cur.amount === null || ofOwn))) cur.kind = k;
 				else if (cur.amount !== null && k !== cur.kind) {
 					// "sona 3 tola cash 5 lakh": a new kind after a complete item starts the next item.
-					cur = { amount: null, unit: null, karat: null, kind: k, weak: false, lastMul: 0 };
+					cur = item(k);
 					items.push(cur);
 				}
 			}
@@ -684,6 +722,9 @@
 			var it = items[j];
 			if (it.amount === null) continue;
 			var kind = it.kind || (it.weak ? 'cash' : null);
+			if (it.kind === 'own') it.why = it.why || 'own';
+			// "minus 2 lakh qarz" is still a debt of 2 lakh.
+			if (it.why && !(it.why === 'no' && it.kind === 'debts' && !it.neg)) { unplaced.push({ amount: it.amount, unit: it.unit, why: it.why }); continue; }
 			// An amount with no kind word: money is taken as cash; a weight with no metal, or a small bare number, is reported.
 			if (!kind) {
 				if (!it.unit && (it.lastMul || it.amount >= 100)) { kind = 'cash'; guessed.push(it.amount); }
@@ -776,9 +817,10 @@
 	 * End of iddat. input: {
 	 *   madhab, kind: 'death'|'talaq'|'khula', start: ISO date of death, talaq or khula,
 	 *   pregnant, consummated (divorce only), periods: 'regular'|'none'|'menopause' (divorce only),
+	 *   notice: ISO date the Union Council chairman received the notice (Pakistan, optional),
 	 *   lastPeriod: ISO start of the last period on or before start, cycle: days from one period to the next, length: days of bleeding
 	 * }
-	 * Returns { none, byBirth, end, basis, days, notes, law } (end and law are ISO dates or null).
+	 * Returns { none, conflict, byBirth, end, basis, days, notes, law } (end and law are ISO dates or null).
 	 */
 	function iddat(input) {
 		var i = input || {}, mz = IDDAT_QURU[i.madhab] ? i.madhab : 'hanafi', notes = [];
@@ -791,7 +833,8 @@
 			return out;
 		}
 		if (i.kind === 'death') {
-			notes.push('death_any');
+			notes.push(mz === 'jafari' ? 'death_jafari' : 'death_any');
+			if (mz === 'jafari') notes.push('jafari_news');
 			if (i.pregnant) {
 				if (mz === 'jafari') {
 					// Sistani: the later of the birth and four months and ten days.
@@ -806,7 +849,12 @@
 		}
 		// Talaq and khula. Pakistan: a talaq takes effect 90 days after notice to the Union Council chairman
 		// (MFLO 1961 s. 7(3)); for a pregnant wife, at the later of those 90 days and the birth (s. 7(5)).
-		out.law = addDays(i.start, 90);
+		// The law date needs the day the chairman received the notice; without it no date is given.
+		if (i.notice && !isNaN(Date.parse(i.notice + 'T00:00:00Z'))) {
+			if (i.notice >= i.start) out.law = addDays(i.notice, 90); else notes.push('notice_early');
+		}
+		// Pregnant and "not consummated" contradict each other: ask, do not answer "no iddat".
+		if (i.pregnant && !i.consummated) { out.conflict = true; return out; }
 		if (!i.consummated) {
 			out.none = true;
 			notes.push(mz === 'hanafi' || mz === 'hanbali' ? 'khalwa' : 'unconsummated');

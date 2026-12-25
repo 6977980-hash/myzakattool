@@ -134,6 +134,10 @@
 			var status = anyDue ? 'Above nisab: zakat is due' : allKhums ? 'No zakat on these assets (Sistani): see khums' : 'Below nisab: zakat is not due';
 			text(status, W - M - 6, y + 14, 10, true, anyDue ? [30, 122, 60] : mute, 'right');
 			y += 32;
+			if (anyDue) {
+				text('Due if a full lunar year (hawl) has passed since the nisab was first reached; if not, when that year is complete.', M, y - 4, 8.5, false, mute);
+				y += 4;
+			}
 
 			data.persons.forEach(function (p) {
 				var r = p.result, inp = p.input;

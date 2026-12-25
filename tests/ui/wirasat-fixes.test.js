@@ -111,6 +111,7 @@ test('F8 + F12: equal shares get equal rupees; the marla size is a choice', asyn
 	const { ctx, f } = await open();
 	await f.click('#reset');
 	await f.click('#go');
+	await f.click('#view [data-v="law"]');
 	const r = byName(await rows(f));
 	assert.equal(r['بیٹی 1'][3], r['بیٹی 2'][3]);
 	assert.equal(r['بیٹی 1'][3], 'Rs 3,385');
@@ -145,6 +146,8 @@ test('F3: a son who died first and "left two sons" gives grandsons; "my father" 
 	await f.fill('#askText', 'A man died. His son died before him and left two sons. Another son is alive. Estate Rs 300000');
 	await f.click('#askGo');
 	await f.click('#go');
+	assert.equal(byName(await rows(f))['بیٹا 2'][1], '1', 'the fiqh tab opens first: the living son takes all');
+	await f.click('#view [data-v="law"]');
 	const r = byName(await rows(f));
 	assert.equal(r['بیٹا 2'] && r['بیٹا 2'][1], '1/2', 'section 4 tab: the living son 1/2, the two sons of the late son 1/4 each');
 	assert.ok((await f.textContent('#summary')).includes('نواسے نواسیاں2'));

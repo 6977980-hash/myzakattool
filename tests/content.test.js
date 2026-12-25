@@ -34,3 +34,19 @@ test('past nisab table in PHP matches the engine (SUG-11)', () => {
 	assert.equal(rows.length, Object.keys(E.NISAB_HISTORY).length);
 	for (const [, y, g, s, r] of rows) assert.deepEqual(E.NISAB_HISTORY[y], [+g, +s, +r], y);
 });
+
+test('rules that hold only in some schools are not called universal (audit 25 Dec 2026)', () => {
+	const all = files.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+	for (const gone of ['<li><strong>The iddat starts at the moment of death', 'Yes, in every school: a son', 'All tools use today', 'The engine uses exact fractions, so the shares always add up', 'حصے ہمیشہ پورے ترکے کے برابر', 'With notice on the same day']) {
+		assert.ok(!all.includes(gone), gone);
+	}
+	assert.match(all, /ruling 2538/);
+	assert.match(all, /dueHawl: 'If a full lunar year/);
+	assert.match(fs.readFileSync(path.join(root, 'assets/js/pdf.js'), 'utf8'), /Due if a full lunar year/);
+});
+
+test('the 22K and 21K guide example matches the engine (audit L-1)', () => {
+	const r = E.calculate('hanafi', { money: { cash: 300000 }, goldKept: { pieces: undefined, weight: 62.9166667, unit: 'gram', karat: 24 } }, { gold: 37000, silver: 380 });
+	assert.equal(Math.round(r.zakat), 65698);
+	assert.ok(fs.readFileSync(path.join(root, 'includes/content.php'), 'utf8').includes('Rs 65,698'));
+});

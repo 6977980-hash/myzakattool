@@ -35,10 +35,10 @@ function myzt_content_iddat_qurbani() {
 <ul>
 <li><strong>If the husband died on the 1st of an Islamic month,</strong> the four months are counted by the moon and ten days are added.</li>
 <li><strong>If he died on any other day,</strong> Imam Abu Hanifa counts every month as 30 days, so the iddat is 130 days. Some scholars complete only the broken first month with days and count the rest by the moon; the difference is a day or two at most.</li>
-<li><strong>The iddat starts at the moment of death,</strong> even if the wife hears the news later. If she only learns of it after 130 days, her iddat is already over.</li>
+<li><strong>In the Sunni schools the iddat starts at the moment of death,</strong> even if the wife hears the news later. If she only learns of it after 130 days, her iddat is already over. <strong>In Ja'fari fiqh,</strong> if the husband was away when he died, it starts when the news reaches her (Ayatollah Sistani, <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">ruling 2538</a>).</li>
 <li><strong>It ends at the same time of day as the death.</strong> If the husband died at 10 in the morning, the iddat ends at 10 in the morning on the last day.</li>
 </ul>
-<p>During this iddat the widow mourns: she avoids adornment, perfume, henna and bright jewellery. The Prophet (peace be upon him) said a believing woman may not mourn anyone more than three days, "except a husband, for four months and ten days" (Bukhari 1280). She stays in the home she lived in with her husband where she can (Abu Dawud 2300, Tirmidhi 1204). Hanafi scholars allow a widow who needs to earn to go out during the day and return home at night.</p>
+<p>During this iddat the widow mourns: she avoids adornment, perfume, henna and bright jewellery. The Prophet (peace be upon him) said a believing woman may not mourn anyone more than three days, "except a husband, for four months and ten days" (Bukhari 1280). In the Sunni schools she stays in the home she lived in with her husband where she can (Abu Dawud 2300, Tirmidhi 1204); according to Ayatollah Sistani she is not forbidden to leave it (<a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">ruling 2536</a>). Hanafi scholars allow a widow who needs to earn to go out during the day and return home at night.</p>
 <h2>Iddat after talaq (talaq ki iddat)</h2>
 <p>"Divorced women shall wait by themselves for three quru'" (Surah al-Baqarah 2:228). The word quru' has two meanings in Arabic, and the madhabs read it differently:</p>
 <ul>
@@ -54,7 +54,7 @@ function myzt_content_iddat_qurbani() {
 <p>"For those who are pregnant, their term is until they deliver" (Surah al-Talaq 65:4). After talaq or khula, every madhab agrees the iddat ends at birth, however soon or late. For a widow, the four Sunni schools also end it at birth: Subay'ah al-Aslamiyyah gave birth a short time after her husband died and the Prophet (peace be upon him) allowed her to remarry (Muslim 1484). Shia Ja'fari fiqh, following Imam Ali, makes the pregnant widow wait for whichever is longer: the birth or four months and ten days. The calculator shows that date too.</p>
 <h2>Iddat kitne din ki hoti hai?</h2>
 <p>Mukhtasar jawab: <strong>bewa ki iddat 4 mahine 10 din</strong> hai, yani 130 din, agar shohar ki wafat Islami mahine ki pehli tareekh ko na hui ho. <strong>Talaq ki iddat 3 haiz</strong> (Hanafi), jo aam tor par do se teen mahine banti hai. Jis aurat ko haiz na aata ho us ki iddat 3 mahine, yani 90 din. <strong>Hamla aurat ki iddat bachay ki paidaish tak</strong> hai. Rukhsati se pehle talaq ho jaye to koi iddat nahi. <strong>Khula ki iddat</strong> Hanafi fiqh mein talaq jaisi, yani 3 haiz, aur Ahl-e-Hadith ulama ke nazdeek 1 haiz hai.</p>
-<p>Iddat ki muddat shohar ki wafat ya talaq ke waqt se shuru hoti hai, khabar milne ke waqt se nahi. Upar calculator mein tareekh daal kar dekh lein ke aap ki iddat kis din khatam ho gi. Urdu mein yahi calculator: <a href="/iddat-calculator-urdu/">عدت کیلکولیٹر</a>.</p>
+<p>Iddat ki muddat shohar ki wafat ya talaq ke waqt se shuru hoti hai, khabar milne ke waqt se nahi. Fiqh-e-Jafaria mein farq hai: shohar wafat ke waqt ghair-hazir ho to bewa ki iddat khabar milne ke din se shuru hoti hai. Upar calculator mein tareekh daal kar dekh lein ke aap ki iddat kis din khatam ho gi. Urdu mein yahi calculator: <a href="/iddat-calculator-urdu/">عدت کیلکولیٹر</a>.</p>
 <h2>What is not allowed during iddat</h2>
 <ul>
 <li><strong>A new nikah.</strong> A nikah during iddat is not valid (2:235). A man may hint at a proposal to a widow, but not make an open one or a promise.</li>
@@ -63,7 +63,7 @@ function myzt_content_iddat_qurbani() {
 </ul>
 <p>A divorced wife is owed maintenance (nafaqa) and housing during her iddat in the Hanafi madhab. In the other schools a wife in a revocable divorce is maintained, while after a final divorce maintenance is due only if she is pregnant. A widow has no maintenance from the estate, but she inherits her own share: see <a href="/wife-husband-share-in-inheritance/">the wife's share in inheritance</a> and the <a href="/wirasat-calculator/">wirasat calculator</a>. Any unpaid mehr is a debt that is paid first; the <a href="/haq-mehr-calculator/">haq mehr calculator</a> shows Mehr-e-Fatimi and the minimum mehr in today's money.</p>
 <h2>Pakistan law: talaq notice and the 90 days</h2>
-<p>Section 7 of the Muslim Family Laws Ordinance 1961 asks a husband who pronounces talaq to give written notice to the chairman of the Union Council, with a copy to the wife. The talaq does not take effect until 90 days after the chairman receives the notice, and if the wife is pregnant, not until the birth if that comes later. The calculator shows that 90-day date. It is a legal date for Pakistan and does not replace the fiqh iddat; ask a lawyer about your case.</p>
+<p>Section 7 of the Muslim Family Laws Ordinance 1961 asks a husband who pronounces talaq to give written notice to the chairman of the Union Council, with a copy to the wife. The talaq does not take effect until 90 days after the chairman receives the notice, and if the wife is pregnant, not until the birth if that comes later. Enter the day the chairman received the notice and the calculator shows that 90-day date. It is a legal date for Pakistan and does not replace the fiqh iddat; ask a lawyer about your case.</p>
 <p>This page gives the rules from the Quran, the hadith and published fatwas of each madhab. It is not a fatwa. For your own situation, especially an irregular cycle or a doubt about the date, ask a mufti or a scholar you trust.</p>
 [myzt_faq]
 HTML
@@ -75,7 +75,7 @@ HTML
 			array( 'q' => 'What is the iddat period after divorce?', 'a' => 'Three menstrual cycles (Hanafi, Hanbali and most Ahl-e-Hadith scholars) or three times of purity (Shafi\'i, Maliki and Ja\'fari fiqh). Three months for a woman with no periods, and until birth for a pregnant woman.' ),
 			array( 'q' => 'Khula ki iddat kitni hai?', 'a' => 'Hanafi, Shafi\'i aur Maliki fiqh mein talaq jaisi, yani 3 haiz. Ahl-e-Hadith ulama ke nazdeek 1 haiz, Thabit bin Qais ki biwi wali hadith ki wajah se.' ),
 			array( 'q' => 'Is there iddat if the marriage was not consummated?', 'a' => 'Not after a talaq (Quran 33:49), unless husband and wife had a valid private meeting, which Hanafi and Hanbali scholars treat as consummation. A widow keeps the full iddat even without consummation.' ),
-			array( 'q' => 'When does the iddat start?', 'a' => 'At the moment of the death or the talaq, even if the woman learns of it later.' ),
+			array( 'q' => 'When does the iddat start?', 'a' => 'In the Sunni schools, at the moment of the death or the talaq, even if the woman learns of it later. In Ja\'fari fiqh the iddat of a widow whose husband was away starts when she learns of his death (Sistani, ruling 2538).' ),
 			array( 'q' => 'Can a woman in iddat go to work?', 'a' => 'Hanafi scholars allow a widow who must earn to go out during the day and return at night. A divorcee in iddat stays in the home unless there is real need. Ask a scholar about your case.' ),
 		),
 	);
@@ -100,10 +100,10 @@ HTML
 <ul>
 <li><strong>اگر وفات اسلامی مہینے کی پہلی تاریخ کو ہوئی</strong> تو چار مہینے چاند کے حساب سے گنے جائیں گے اور دس دن مزید۔</li>
 <li><strong>کسی اور تاریخ کو وفات ہوئی</strong> تو امام ابو حنیفہؒ کے نزدیک ہر مہینہ 30 دن کا ہوگا، یعنی عدت 130 دن۔ بعض علما صرف پہلا ادھورا مہینہ دنوں سے پورا کرتے ہیں؛ فرق زیادہ سے زیادہ ایک دو دن کا ہے۔</li>
-<li><strong>عدت وفات کے وقت سے شروع ہوتی ہے،</strong> چاہے بیوی کو خبر بعد میں ملے۔</li>
+<li><strong>سنی مسالک میں عدت وفات کے وقت سے شروع ہوتی ہے،</strong> چاہے بیوی کو خبر بعد میں ملے۔ <strong>فقہ جعفری میں</strong> شوہر وفات کے وقت کہیں اور ہو تو عدت خبر ملنے کے دن سے شروع ہوتی ہے (آیت اللہ سیستانی، <a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">مسئلہ 2538</a>)۔</li>
 <li><strong>عدت اسی وقت ختم ہوتی ہے</strong> جس وقت وفات ہوئی تھی، مثلاً صبح 10 بجے وفات ہوئی تو آخری دن صبح 10 بجے۔</li>
 </ul>
-<p>اس عدت میں بیوہ سوگ کرتی ہے: زیب و زینت، خوشبو، مہندی اور زیور سے بچتی ہے۔ نبی کریم صلی اللہ علیہ وسلم نے فرمایا کہ مومن عورت کسی پر تین دن سے زیادہ سوگ نہ کرے، "سوائے شوہر کے، اس پر چار مہینے دس دن" (بخاری 1280، Bukhari 1280)۔ جہاں تک ممکن ہو وہ شوہر والے گھر میں رہے۔ حنفی علما کے نزدیک جس بیوہ کو روزی کمانی ہو وہ دن میں نکل سکتی ہے اور رات گھر گزارے۔</p>
+<p>اس عدت میں بیوہ سوگ کرتی ہے: زیب و زینت، خوشبو، مہندی اور زیور سے بچتی ہے۔ نبی کریم صلی اللہ علیہ وسلم نے فرمایا کہ مومن عورت کسی پر تین دن سے زیادہ سوگ نہ کرے، "سوائے شوہر کے، اس پر چار مہینے دس دن" (بخاری 1280، Bukhari 1280)۔ سنی مسالک میں جہاں تک ممکن ہو وہ شوہر والے گھر میں رہے؛ آیت اللہ سیستانی کے نزدیک اس کا گھر سے نکلنا حرام نہیں (<a href="https://www.sistani.org/english/book/48/8210/" rel="noopener" target="_blank">مسئلہ 2536</a>)۔ حنفی علما کے نزدیک جس بیوہ کو روزی کمانی ہو وہ دن میں نکل سکتی ہے اور رات گھر گزارے۔</p>
 <h2>طلاق کی عدت</h2>
 <p>"اور طلاق والی عورتیں اپنے آپ کو تین قروء تک روکے رکھیں" (سورۃ البقرہ 2:228)۔ عربی میں قروء کے دو معنی ہیں، اس لیے مسالک میں فرق ہے:</p>
 <ul>
@@ -120,14 +120,14 @@ HTML
 <h2>عدت میں کیا منع ہے؟</h2>
 <p>عدت میں نکاح نہیں ہو سکتا، اور بلا ضرورت گھر سے نکلنا منع ہے۔ طلاقِ رجعی کی عدت میں شوہر بغیر نئے نکاح کے رجوع کر سکتا ہے۔ حنفی مسلک میں طلاق والی عورت کو عدت کا نان نفقہ اور رہائش ملتی ہے۔ بیوہ کو ترکے سے اپنا حصہ ملتا ہے؛ دیکھیں <a href="/wirasat-calculator-urdu/">وراثت کیلکولیٹر</a>۔ بقایا مہر شوہر پر قرض ہے؛ آج کی رقم کے لیے <a href="/haq-mehr-calculator-urdu/">حق مہر کیلکولیٹر</a>۔</p>
 <h2>پاکستانی قانون: طلاق کا نوٹس اور 90 دن</h2>
-<p>عائلی قوانین آرڈیننس 1961 کی دفعہ 7 کے مطابق طلاق دینے والا یونین کونسل کے چیئرمین کو تحریری نوٹس اور بیوی کو اس کی کاپی دے گا۔ طلاق نوٹس ملنے کے 90 دن بعد مؤثر ہوتی ہے، اور حاملہ ہو تو پیدائش پر اگر وہ بعد میں ہو۔ کیلکولیٹر یہ تاریخ بھی دکھاتا ہے۔ یہ قانونی تاریخ ہے، فقہی عدت کی جگہ نہیں؛ اپنے مقدمے کے لیے وکیل سے پوچھیں۔</p>
+<p>عائلی قوانین آرڈیننس 1961 کی دفعہ 7 کے مطابق طلاق دینے والا یونین کونسل کے چیئرمین کو تحریری نوٹس اور بیوی کو اس کی کاپی دے گا۔ طلاق نوٹس ملنے کے 90 دن بعد مؤثر ہوتی ہے، اور حاملہ ہو تو پیدائش پر اگر وہ بعد میں ہو۔ چیئرمین کو نوٹس ملنے کی تاریخ لکھیں تو کیلکولیٹر یہ تاریخ بھی دکھاتا ہے۔ یہ قانونی تاریخ ہے، فقہی عدت کی جگہ نہیں؛ اپنے مقدمے کے لیے وکیل سے پوچھیں۔</p>
 <p>یہی کیلکولیٹر انگریزی میں: <a href="/iddat-calculator/">Iddat Calculator</a> (انگریزی میں)۔ یہ صفحہ قرآن، حدیث اور ہر مسلک کے شائع شدہ فتاویٰ پر مبنی ہے، فتویٰ نہیں۔ اپنی صورت کے لیے کسی مستند مفتی سے رجوع کریں۔</p>
 [myzt_faq]
 HTML
 			. $author . '[myzt_related slugs="haq-mehr-calculator-urdu,wirasat-calculator-urdu,iddat-calculator,zakat-calculator-urdu"]' . $close,
 		'faq'     => array(
 			array( 'q' => 'عدت کتنے دن کی ہوتی ہے؟', 'a' => 'بیوہ کی عدت چار مہینے دس دن (130 دن)، طلاق کی تین حیض، حیض نہ آتا ہو تو تین مہینے (90 دن)، اور حاملہ کی بچے کی پیدائش تک۔' ),
-			array( 'q' => 'بیوہ کی عدت کب شروع ہوتی ہے؟', 'a' => 'شوہر کی وفات کے وقت سے، چاہے خبر بعد میں ملے۔' ),
+			array( 'q' => 'بیوہ کی عدت کب شروع ہوتی ہے؟', 'a' => 'سنی مسالک میں شوہر کی وفات کے وقت سے، چاہے خبر بعد میں ملے۔ فقہ جعفری میں شوہر کہیں اور ہو تو خبر ملنے کے دن سے (سیستانی، مسئلہ 2538)۔' ),
 			array( 'q' => 'خلع کی عدت کتنی ہے؟', 'a' => 'حنفی، شافعی اور مالکی مسالک میں طلاق کی طرح تین حیض؛ اہلِ حدیث علما کے نزدیک ایک حیض۔' ),
 			array( 'q' => 'کیا رخصتی سے پہلے طلاق پر عدت ہے؟', 'a' => 'نہیں (سورۃ الاحزاب 33:49)، سوائے اس کے کہ میاں بیوی تنہائی میں اکٹھے ہوئے ہوں، جسے حنفی اور حنبلی علما ملاپ کی طرح مانتے ہیں۔' ),
 		),
@@ -144,7 +144,7 @@ HTML
 		'llms'     => true,
 		'features' => array( 'Is qurbani wajib: the Hanafi nisab test with today\'s silver rate', 'Counts things beyond basic needs that carry no zakat', 'Debts deducted', 'Traveller (musafir) rule', 'Shafi\'i, Maliki, Hanbali, Ahl-e-Hadith and Shia rulings', 'Eid al-Adha date and days left', '50 currencies, tola or gram' ),
 		'content'  => <<<'HTML'
-[myzt_answer q="Who must give qurbani?"]In the Hanafi madhab qurbani is wajib on every sane, adult Muslim who is not travelling and who owns the nisab, the value of 612.35 g (52.5 tola) of silver, in cash, gold, silver, trade goods or other things beyond basic needs on the days of Eid al-Adha. Today that is about [myzt_rate type="nisab-silver" currency="PKR"]. No year has to pass. The Shafi'i, Maliki and Hanbali schools treat qurbani as a strongly stressed sunnah for anyone who can afford it.[/myzt_answer]
+[myzt_answer q="Who must give qurbani?"]In the Hanafi madhab qurbani is wajib on every sane, adult Muslim who is not travelling and who owns the nisab, the value of 612.35 g (52.5 tola) of silver, in cash, gold, silver, trade goods or other things beyond basic needs on the days of Eid al-Adha. Today that is about [myzt_rate type="nisab-silver" currency="PKR"]. Someone who owns only gold, with no cash or silver at all, uses the gold nisab of 87.48 g (7.5 tola). No year has to pass. The Shafi'i, Maliki and Hanbali schools treat qurbani as a strongly stressed sunnah for anyone who can afford it.[/myzt_answer]
 <p>Enter what you own on the days of Eid and the calculator tells you whether qurbani is wajib on you by the Hanafi rule, using today's silver rate in your currency. Choose another madhab to see its ruling. Nothing you enter is saved or sent.</p>
 [zakat_qurbani]
 <h2>Qurbani kis par wajib hai?</h2>
@@ -193,7 +193,7 @@ HTML
 		'hub'     => 'zakat-calculator-urdu',
 		'llms'    => true,
 		'content' => $open . <<<'HTML'
-[myzt_answer q="قربانی کس پر واجب ہے؟"]حنفی مسلک میں قربانی ہر اس عاقل بالغ مسلمان پر واجب ہے جو مسافر نہ ہو اور عید الاضحیٰ کے دنوں میں ضرورت سے زائد نقد، سونے، چاندی، تجارتی مال یا دوسری چیزوں میں ساڑھے باون تولہ (612.35 گرام) چاندی کی قیمت کا مالک ہو۔ آج یہ رقم تقریباً [myzt_rate type="nisab-silver" currency="PKR"] ہے۔ سال گزرنا شرط نہیں۔ شافعی، مالکی اور حنبلی مسالک میں قربانی استطاعت رکھنے والے کے لیے سنتِ مؤکدہ ہے۔[/myzt_answer]
+[myzt_answer q="قربانی کس پر واجب ہے؟"]حنفی مسلک میں قربانی ہر اس عاقل بالغ مسلمان پر واجب ہے جو مسافر نہ ہو اور عید الاضحیٰ کے دنوں میں ضرورت سے زائد نقد، سونے، چاندی، تجارتی مال یا دوسری چیزوں میں ساڑھے باون تولہ (612.35 گرام) چاندی کی قیمت کا مالک ہو۔ آج یہ رقم تقریباً [myzt_rate type="nisab-silver" currency="PKR"] ہے۔ جس کے پاس صرف سونا ہو، نقد یا چاندی بالکل نہ ہو، اس کا نصاب ساڑھے سات تولہ سونا ہے۔ سال گزرنا شرط نہیں۔ شافعی، مالکی اور حنبلی مسالک میں قربانی استطاعت رکھنے والے کے لیے سنتِ مؤکدہ ہے۔[/myzt_answer]
 <p>عید کے دنوں میں جو کچھ آپ کے پاس ہے وہ لکھیں، کیلکولیٹر آج کے چاندی کے ریٹ سے بتا دے گا کہ حنفی حکم کے مطابق آپ پر قربانی واجب ہے یا نہیں۔ دوسرا مسلک چنیں تو اس کا حکم نظر آئے گا۔ آپ کا لکھا کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔</p>
 [zakat_qurbani currency="PKR"]
 <h2>قربانی کا نصاب</h2>
