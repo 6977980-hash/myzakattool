@@ -229,8 +229,13 @@ class MYZT_Installer {
 		// plugin text last written. Pages without it (first run of 1.14.1) just record it: 1.14.0 wrote them minutes before.
 		$src     = md5( $def['content'] );
 		$written = get_post_meta( $post->ID, '_myzt_src', true );
+		// The FAQ and the titles live outside the content but are on the page (and in its schema), so a change
+		// there dates the page too. Compared as written in the plugin, with {rate:...} unfilled, so a new gold
+		// rate never moves the date. Pages without the record (first run of 1.24.1) only get it.
+		$extra     = self::extra_hash( $def );
+		$had_extra = get_post_meta( $post->ID, '_myzt_src_extra', true );
 		$excerpt = isset( $def['desc'] ) ? MYZT_SEO::fill( $def['desc'], false ) : '';
-		if ( $written && ! hash_equals( $written, $src ) ) {
+		if ( ( $written && ! hash_equals( $written, $src ) ) || ( $had_extra && ! hash_equals( $had_extra, $extra ) ) ) {
 			wp_update_post(
 				array(
 					'ID'           => $post->ID,
@@ -241,7 +246,7 @@ class MYZT_Installer {
 			);
 			self::$changed[] = $post->ID;
 		} elseif ( $post->post_title !== $def['title'] || $post->post_excerpt !== $excerpt ) {
-			// A new title or description is not a content change: write it without touching the date.
+			// A new description (or a rate inside it) is not a content change: write it without touching the date.
 			global $wpdb;
 			$wpdb->update( $wpdb->posts, array( 'post_title' => $def['title'], 'post_excerpt' => $excerpt ), array( 'ID' => $post->ID ) );
 			clean_post_cache( $post->ID );
@@ -257,7 +262,13 @@ class MYZT_Installer {
 		return self::$changed;
 	}
 
+	/** Fingerprint of the page's heading, search title and FAQ as the plugin defines them. */
+	private static function extra_hash( $def ) {
+		return md5( wp_json_encode( array( $def['title'], isset( $def['seo'] ) ? $def['seo'] : '', empty( $def['faq'] ) ? array() : $def['faq'] ) ) );
+	}
+
 	private static function meta( $id, $def ) {
+		update_post_meta( $id, '_myzt_src_extra', self::extra_hash( $def ) );
 		update_post_meta( $id, '_myzt_managed', 1 );
 		update_post_meta( $id, '_myzt_title', $def['seo'] );
 		update_post_meta( $id, '_myzt_desc', $def['desc'] );
