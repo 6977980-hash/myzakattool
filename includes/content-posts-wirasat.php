@@ -101,7 +101,7 @@ HTML
 <p>To find the day an iddah ends, after a divorce, khula or the husband's death, use the <a href="/iddat-calculator/">iddat calculator</a>.</p>
 <h2>Where the madhabs differ</h2>
 <ul>
-<li><strong>When there is no other heir:</strong> later Hanafi scholars return the rest of the estate to the husband or wife (<em>radd</em>). The Shafi'i, Maliki and Hanbali schools do not. Our Ahl-e-Hadith setting also returns it, following Ibn Taymiyyah's view, but many scholars do not give the remainder to a spouse, so this is an open question: ask a mufti before dividing. In Ja'fari fiqh a husband alone takes the whole estate, while a wife alone takes her quarter.</li>
+<li><strong>When there is no other heir:</strong> later Hanafi scholars return the rest of the estate to the husband or wife (<em>radd</em>). The Shafi'i, Maliki and Hanbali schools do not. Our Ahl-e-Hadith setting also returns it, following Ibn Taymiyyah's view, but many scholars do not give the remainder to a spouse, so ask a mufti before dividing. In Ja'fari fiqh a husband alone takes the whole estate, while a wife alone takes her quarter.</li>
 <li><strong>Land in Ja'fari fiqh:</strong> a wife does not inherit from the land itself. She inherits from the value of buildings and trees on it and from everything else. The calculator shows her share of land as zero in Ja'fari mode and divides the land among the other heirs.</li>
 <li><strong>The parents with a spouse:</strong> when a husband or wife leaves only a spouse and both parents, the mother takes a third of what is left after the spouse, not a third of the whole (the two 'Umariyyah cases). A wife leaving a husband, father and mother: husband 1/2, mother 1/6, father 1/3.</li>
 </ul>
