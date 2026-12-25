@@ -76,9 +76,38 @@ test('talaq before consummation: no iddat; pregnancy: until birth; Pakistan law 
 	assert.equal(u.none, true);
 	assert.ok(u.notes.includes('unconsummated'));
 	assert.ok(E.iddat({ madhab: 'hanafi', kind: 'talaq', start: MID, consummated: false }).notes.includes('khalwa'));
-	const p = E.iddat({ madhab: 'hanafi', kind: 'talaq', start: MID, consummated: true, pregnant: true });
+	const p = E.iddat({ madhab: 'hanafi', kind: 'talaq', start: MID, consummated: true, pregnant: true, notice: MID });
 	assert.equal(p.byBirth, true);
 	assert.equal(p.law, '2027-01-16');
+});
+
+test('the law date counts from the notice, and is not guessed without it (audit M-6)', () => {
+	const base = { madhab: 'hanafi', kind: 'talaq', start: '2026-10-18', consummated: true, periods: 'none' };
+	assert.equal(E.iddat(base).law, null);
+	assert.equal(E.iddat({ ...base, notice: '2026-10-28' }).law, '2027-01-26');
+	assert.equal(E.iddat({ ...base, notice: '2026-10-28' }).end, E.iddat(base).end, 'the fiqh date does not move');
+	const early = E.iddat({ ...base, notice: '2026-10-01' });
+	assert.equal(early.law, null);
+	assert.ok(early.notes.includes('notice_early'));
+});
+
+test('pregnant and not consummated together is a contradiction, not "no iddat" (audit M-5)', () => {
+	for (const madhab of E.MADHAB_ORDER) for (const kind of ['talaq', 'khula']) {
+		const r = E.iddat({ madhab, kind, start: MID, consummated: false, pregnant: true });
+		assert.equal(r.conflict, true, madhab);
+		assert.equal(r.none, false, madhab);
+		assert.equal(E.iddat({ madhab, kind, start: MID, consummated: false }).none, true, madhab);
+		assert.equal(E.iddat({ madhab, kind, start: MID, consummated: true, pregnant: true }).byBirth, true, madhab);
+	}
+	assert.ok(!E.iddat({ madhab: 'hanafi', kind: 'death', start: MID, consummated: false, pregnant: true }).conflict, 'a widow keeps her iddat either way');
+});
+
+test('only the Ja\'fari widow gets the news-of-death note (audit M-2)', () => {
+	for (const madhab of E.MADHAB_ORDER) {
+		const n = E.iddat({ madhab, kind: 'death', start: MID }).notes;
+		assert.equal(n.includes('jafari_news'), madhab === 'jafari', madhab);
+		assert.equal(n.includes('death_any'), madhab !== 'jafari', madhab);
+	}
 });
 
 test('missing dates do not invent an answer', () => {

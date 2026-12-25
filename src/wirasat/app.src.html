@@ -325,7 +325,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   // Sample = the family from the screenshots, so both calculators can be compared side by side.
   function sample() {
     return {
-      madhab: 'hanafi', sex: 'm', name: '', view: 'law', shown: false, origin: 'sample',
+      madhab: 'hanafi', sex: 'm', name: '', view: 'fiqh', shown: false, origin: 'sample',
       assets: { cash: { on: true, amount: '50000' }, land: { on: true, kanal: '60', marla: '2', foot: '', ft: '272.25', value: '', build: '' }, gold: { on: false, tola: '' }, silver: { on: false, tola: '' } },
       debts: '', will: '',
       people: [
@@ -344,7 +344,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     };
   }
   function blank() {
-    return { madhab: 'hanafi', sex: 'm', name: '', view: 'law', shown: false,
+    return { madhab: 'hanafi', sex: 'm', name: '', view: 'fiqh', shown: false,
       assets: { cash: { on: true, amount: '' }, land: { on: false, kanal: '', marla: '', foot: '', ft: '272.25', value: '', build: '' }, gold: { on: false, tola: '' }, silver: { on: false, tola: '' } },
       debts: '', will: '', people: [{ id: 'p1', rel: 'father', name: '', status: 'before' }, { id: 'p2', rel: 'mother', name: '', status: 'before' }], seq: 2 };
   }
@@ -741,7 +741,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var h = '';
     if (differs) {
       h += '<div class="banner">' + tr('پہلے فوت ہونے والے بیٹے یا بیٹی کی اولاد کی وجہ سے فقہ اور پاکستانی قانون (مسلم عائلی قوانین آرڈیننس 1961، دفعہ 4) کا نتیجہ مختلف ہے۔ پاکستان میں عدالتیں اور ریونیو کا عملہ عموماً دفعہ 4 لاگو کرتے ہیں۔ وفاقی شرعی عدالت نے 2000 میں (اللہ رکھا کیس) اسے اسلامی احکام کے خلاف قرار دیا تھا، مگر اس فیصلے کے خلاف اپیلیں سپریم کورٹ کے شریعت اپیلیٹ بینچ میں ہیں (نومبر 2026 تک ہمیں کوئی حتمی فیصلہ نہیں ملا)۔ قانون والا نتیجہ اندازہ ہے؛ اپنے کیس کے لیے وکیل سے پوچھیں۔', "Because of the children of a son or daughter who died first, the fiqh result and Pakistani law (Muslim Family Laws Ordinance 1961, section 4) differ. In Pakistan the courts and revenue officials generally apply section 4. The Federal Shariat Court held it against Islamic injunctions in 2000 (Allah Rakha case), but appeals against that judgment are before the Supreme Court's Shariat Appellate Bench (we found no final decision as of November 2026). The law result is an estimate; ask a lawyer for your case.") + '</div>' +
-        '<div class="tabs" id="view"><button type="button" class="chip" data-v="law" aria-pressed="' + (view === 'law') + '">' + tr('پاکستان · دفعہ 4 (اندازہ)', 'Pakistan · MFLO section 4 estimate') + '</button><button type="button" class="chip" data-v="fiqh" aria-pressed="' + (view === 'fiqh') + '">' + esc(fiqhName()) + '</button></div>';
+        '<div class="tabs" id="view"><button type="button" class="chip" data-v="fiqh" aria-pressed="' + (view === 'fiqh') + '">' + esc(fiqhName()) + '</button><button type="button" class="chip" data-v="law" aria-pressed="' + (view === 'law') + '">' + tr('پاکستان · دفعہ 4 (اندازہ)', 'Pakistan · MFLO section 4 estimate') + '</button></div>';
     }
     h += '<div class="fitbar"><span class="hint" id="fitHint"></span><button type="button" class="chip" id="zoom" aria-pressed="false">' + tr('شجرہ بڑا کریں', 'Enlarge the tree') + '</button></div>' + tree(r, 'tree') + table(r) + noShare(r) + notes(r) + tools(r) + report(r) +
       '<div class="actions" style="margin-top:14px"><button type="button" class="go" id="pdf">' + tr('پی ڈی ایف رپورٹ ڈاؤن لوڈ کریں', 'Download PDF report') + '</button><span class="hint" id="pdfMsg"></span></div>';
@@ -805,6 +805,26 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     if (e.gold != null) out.push(metalOut('gold', e.gold * v));
     if (e.silver != null) out.push(metalOut('silver', e.silver * v));
     return out;
+  }
+  // What stays without an heir, in the same columns as gets() (null when everything is assigned).
+  function restGets(r) {
+    var u = r.unassigned;
+    if (!u || !u.n) return null;
+    var e = estate(), v = u.n / u.d, out = [];
+    if (e.land != null) {
+      var given = r.landShares ? Object.keys(r.landShares).reduce(function (a, id) { return a + r.landShares[id].n / r.landShares[id].d; }, 0) : 1 - v, q = e.land * Math.max(0, 1 - given);
+      out.push({ t: landText(q, e.ft), sub: landTotal(q, e.ft) });
+    }
+    if (e.cash != null) out.push(rs(restCash(r)));
+    if (e.build) out.push(rs(e.build * v));
+    if (e.gold != null) out.push(metalOut('gold', e.gold * v));
+    if (e.silver != null) out.push(metalOut('silver', e.silver * v));
+    return out;
+  }
+  // The rupees left without an heir: the whole cash less what the heirs got and what rounding left over.
+  function restCash(r) {
+    var by = cash(r), C = Math.round(estate().cash || 0);
+    return Math.max(0, C - Object.keys(by).reduce(function (a, id) { return a + by[id]; }, 0) - r.cashLeft);
   }
   function heir(r, p) { return r.shares[p.id] && r.shares[p.id].f.n > 0; }
   // Whole rupees per heir: each gets the rupees below their exact share, then the rupees left over go one each to the
@@ -1030,7 +1050,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function cols() {
     var e = estate(), c = [];
     if (e.land != null) c.push(tr('رقبہ (کنال، مرلہ' + (e.ft ? '، فٹ' : '') + ')', 'Land (kanal, marla' + (e.ft ? ', sq ft' : '') + ')'));
-    if (e.cash != null) c.push(tr('رقم', 'Amount'));
+    if (e.cash != null) c.push(tr('رقم (روپے یا آپ کی کرنسی)', 'Amount (Rs, or your currency)'));
     if (e.build) c.push(tr('عمارت کی قیمت میں بیوی کا حصہ', "Wife's share of the buildings' value"));
     if (e.gold != null) c.push(tr('سونا (تولہ، گرام)', 'Gold (tola, grams)'));
     if (e.silver != null) c.push(tr('چاندی (تولہ، گرام)', 'Silver (tola, grams)'));
@@ -1038,11 +1058,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   }
   function table(r) {
     var rows = st.people.filter(function (p) { return heir(r, p); });
-    var h = '<h2 class="sub">' + tr('ہر وارث کا حصہ', "Each heir's share") + '</h2><div class="tbl"><table><thead><tr><th>' + tr('رشتہ دار', 'Relative') + '</th><th>' + tr('شرعی حصہ', 'Share') + '</th>' + cols().map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th>' + tr('فیصد', 'Percent') + '</th><th>' + tr('وجہ', 'Reason') + '</th></tr></thead><tbody>';
+    var h = '<h2 class="sub">' + tr('ہر وارث کا حصہ', "Each heir's share") + '</h2><div class="tbl"><table><thead><tr><th>' + tr('رشتہ دار', 'Relative') + '</th><th>' + (cur && cur.view === 'law' ? tr('قانونی حصہ (دفعہ 4)', 'Share (section 4)') : tr('شرعی حصہ', 'Share')) + '</th>' + cols().map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th>' + tr('فیصد', 'Percent') + '</th><th>' + tr('وجہ', 'Reason') + '</th></tr></thead><tbody>';
     rows.forEach(function (p) {
       var s = r.shares[p.id];
       h += '<tr><td><b>' + esc(label(p)) + '</b>' + (p.name ? ' <span class="hint">' + esc(rel(p)) + '</span>' : '') + '</td><td class="f">' + frac(s.f) + '</td>' + gets(r, p.id).map(function (g) { return g.bld ? '<td>' + esc(g.t || '—') + '</td>' : g.land || g.metal ? '<td><b>' + esc(g.t) + '</b><br><span class="hint">' + esc(g.sub) + '</span></td>' : '<td>' + esc(g) + '</td>'; }).join('') + '<td class="hint">' + pct(s.f) + '</td><td class="why">' + esc(whyText(r, p)) + '</td></tr>';
     });
+    var no = restGets(r);
+    if (no) h += '<tr class="norow"><td><b>' + tr('بغیر وارث', 'No heir') + '</b></td><td class="f">' + frac(r.unassigned) + '</td>' + no.map(function (g) { return '<td>' + esc(g.t || g || '—') + (g.t ? '<br><span class="hint">' + esc(g.sub) + '</span>' : '') + '</td>'; }).join('') + '<td class="hint">' + pct(r.unassigned) + '</td><td class="why">' + (st.madhab === 'jafari' ? tr('امام کا حق؛ اپنے مرجع کے دفتر سے پوچھیں', "The Imam's right; ask your marja's office") : tr('اس فہرست میں اس حصے کا وارث نہیں؛ مفتی صاحب سے پوچھیں', 'No heir in this list for this part; ask a mufti')) + '</td></tr>';
     h += '</tbody></table></div>' + wivesNote(r) + awlNote(r) + rateNote();
     if (estate().cash != null && rows.length) {
       cash(r);
@@ -1050,7 +1072,20 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       else if (r.cashFix) h += '<p class="hint">' + tr('رقم پورے روپوں میں ہے، اس طرح گول کی گئی کہ سب کا جوڑ پورے ترکے کے برابر رہے۔ اصل حصہ کسر والے خانے میں ہے۔', 'Amounts are in whole rupees, rounded so that they add up to the whole estate. The exact share is in the fraction column.') + '</p>';
     }
     h += deductNote();
-    if (estate().build) h += '<p class="hint note-box">' + tr('فقہ جعفری: بیوی کو زمین (رقبے) میں حصہ نہیں، اس لیے زمین باقی وارثوں میں ہے۔ عمارت اور درختوں کی قیمت میں بیوی کا حصہ روپوں میں ہے، جو زمین لینے والے وارث اسے ادا کریں گے (آیت اللہ سیستانی، توضیح المسائل، میراث)۔', "Ja'fari fiqh: a wife has no share in the land itself, so the land is divided among the other heirs. Her share of the value of the buildings and trees is in rupees, for the heirs who take the land to pay her (Ayatollah Sistani, Islamic Laws, inheritance).") + '</p>';
+    h += landWifeNote(r);
+    return h;
+  }
+  // Ja'fari: a wife takes nothing from the land, only from the value of the buildings and trees (Sistani 2782-2786).
+  // Said on every result with land and a wife, so a missing value never looks like a lost share (H-2).
+  function landWifeNote(r) {
+    var a = st.assets, w = wives(r);
+    if (st.madhab !== 'jafari' || !a.land.on || !w.length) return '';
+    var e = estate(), typed = num(a.land.build), whole = num(a.land.value), h = '';
+    var others = r.landShares && Object.keys(r.landShares).some(function (id) { return r.landShares[id].n > 0; });
+    if (!typed) h += '<p class="err" id="noBuild">' + tr('فقہ جعفری: بیوی کو زمین (رقبے) میں حصہ نہیں، مگر عمارت اور درختوں کی قیمت میں حصہ ہے۔ آپ نے یہ قیمت نہیں لکھی، اس لیے بیوی کا یہ حصہ اس نتیجے میں شامل نہیں۔ زمین پر مکان، عمارت یا درخت ہوں تو اوپر "عمارت اور درختوں کی قیمت" لکھیں اور دوبارہ حساب لگائیں؛ خالی زمین ہو تو کچھ لکھنے کی ضرورت نہیں۔', "Ja'fari fiqh: a wife has no share in the land itself, but she has a share in the value of the buildings and trees. You did not enter that value, so this part of her share is missing from this result. If there is a house, building or trees on the land, enter \"Value of the buildings and trees\" above and calculate again; for bare land nothing more is needed.") + '</p>';
+    else if (e.build) h += '<p class="hint note-box">' + (others ? tr('فقہ جعفری: بیوی کو زمین (رقبے) میں حصہ نہیں، اس لیے زمین باقی وارثوں میں ہے۔ عمارت اور درختوں کی قیمت میں بیوی کا حصہ روپوں میں ہے، جو زمین لینے والے وارث اسے ادا کریں گے (آیت اللہ سیستانی، توضیح المسائل، میراث)۔', "Ja'fari fiqh: a wife has no share in the land itself, so the land is divided among the other heirs. Her share of the value of the buildings and trees is in rupees, for the heirs who take the land to pay her (Ayatollah Sistani, Islamic Laws, inheritance).") : tr('فقہ جعفری: بیوی کو زمین (رقبے) میں حصہ نہیں، صرف عمارت اور درختوں کی قیمت میں، جو روپوں میں دکھایا گیا ہے (آیت اللہ سیستانی، توضیح المسائل، میراث)۔', "Ja'fari fiqh: a wife has no share in the land itself, only in the value of the buildings and trees, shown here in rupees (Ayatollah Sistani, Islamic Laws, inheritance).")) + '</p>';
+    if (!others) h += '<p class="hint note-box">' + tr('یہاں بیوی کے سوا کوئی وارث نہیں، اس لیے زمین کا اس فہرست میں کوئی وارث نہیں۔ اپنے مرجع کے دفتر سے پوچھیں۔', "There is no heir here besides the wife, so the land has no heir in this list. Ask your marja's office.") + '</p>';
+    if (typed && whole && typed > whole) h += '<p class="err">' + tr('عمارت اور درختوں کی قیمت (' + rs(typed) + ') پوری جائیداد کی قیمت (' + rs(whole) + ') سے زیادہ لکھی ہے، اس لیے حساب ' + rs(whole) + ' پر ہوا۔ دونوں رقمیں چیک کریں۔', 'The value of the buildings and trees (' + rs(typed) + ') is more than the value of the whole property (' + rs(whole) + '), so ' + rs(whole) + ' was used. Check both amounts.') + '</p>';
     return h;
   }
   var NUM = EN ? { 2: 'two', 3: 'three', 4: 'four' } : { 2: 'دو', 3: 'تین', 4: 'چار' }, ALL = EN ? { 2: 'both', 3: 'all three', 4: 'all four' } : { 2: 'دونوں', 3: 'تینوں', 4: 'چاروں' };
@@ -1163,9 +1198,9 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var heirs = st.people.filter(function (p) { return heir(r, p); }), base = all || r.base;
     h += '<div class="tbl"><table><thead><tr><th>' + tr('وارث', 'Heir') + '</th><th>' + tr('آخری حصہ', 'Final share') + '</th><th>' + tr('سہام (' + base + ' میں سے)', 'Parts (of ' + base + ')') + '</th>' + (e.cash != null ? '<th>' + tr('رقم', 'Amount') + '</th>' : '') + '</tr></thead><tbody>' +
       heirs.map(function (p) { var f = r.shares[p.id].f; return '<tr><td>' + esc(label(p)) + '</td><td class="f">' + frac(f) + '</td><td>' + (f.n * base / f.d) + '</td>' + (e.cash != null ? '<td>' + rs(cash(r)[p.id]) + '</td>' : '') + '</tr>'; }).join('') +
-      (r.unassigned && r.unassigned.n ? '<tr><td>' + tr('بغیر وارث (بیت المال / مفتی صاحب سے پوچھیں)', 'No heir (bayt al-mal; ask a mufti)') + '</td><td class="f">' + frac(r.unassigned) + '</td><td>' + (r.unassigned.n * base / r.unassigned.d) + '</td>' + (e.cash != null ? '<td></td>' : '') + '</tr>' : '') +
+      (r.unassigned && r.unassigned.n ? '<tr><td>' + tr('بغیر وارث (بیت المال / مفتی صاحب سے پوچھیں)', 'No heir (bayt al-mal; ask a mufti)') + '</td><td class="f">' + frac(r.unassigned) + '</td><td>' + (r.unassigned.n * base / r.unassigned.d) + '</td>' + (e.cash != null ? '<td>' + rs(restCash(r)) + '</td>' : '') + '</tr>' : '') +
       (e.cash != null && (cash(r), r.cashLeft) ? '<tr><td>' + tr('کسر سے بچی رقم', 'Left over from rounding') + '</td><td></td><td></td><td>' + rs(r.cashLeft) + '</td></tr>' : '') +
-      '<tr><td><b>' + tr('میزان', 'Total') + '</b></td><td class="f">1</td><td><b>' + base + '</b></td>' + (e.cash != null ? '<td><b>' + rs(heirs.reduce(function (a, p) { return a + cash(r)[p.id]; }, 0) + (r.cashLeft || 0)) + '</b></td>' : '') + '</tr></tbody></table></div>';
+      '<tr><td><b>' + tr('میزان', 'Total') + '</b></td><td class="f">1</td><td><b>' + base + '</b></td>' + (e.cash != null ? '<td><b>' + rs(heirs.reduce(function (a, p) { return a + cash(r)[p.id]; }, 0) + (r.cashLeft || 0) + (r.unassigned && r.unassigned.n ? restCash(r) : 0)) + '</b></td>' : '') + '</tr></tbody></table></div>';
     return h;
   }
   // Where a user tells us about a mistake in the shajra or the shares; the share link lets us open the same family.
@@ -1217,7 +1252,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       s2.sex = o.x === 'f' ? 'f' : 'm';
       if (MADHABS.some(function (m) { return m[0] === o.m; })) s2.madhab = o.m;
       s2.name = String(o.n || '').slice(0, 60); s2.debts = String(o.d || '').slice(0, 20); s2.will = String(o.l || '').slice(0, 20);
-      if (o.w === 'fiqh') s2.view = 'fiqh';
+      s2.view = o.w === 'fiqh' ? 'fiqh' : 'law';
       s2.origin = 'link';
       Object.keys(s2.assets).forEach(function (k) { var x = o.a && o.a[k]; s2.assets[k].on = !!x; if (x) Object.keys(s2.assets[k]).forEach(function (f) { if (f !== 'on' && x[f] != null) s2.assets[k][f] = String(x[f]).slice(0, 20); }); });
       s2.people = [];
@@ -1396,6 +1431,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var FIRST = new RegExp(w('my|mere|meray|meri|mera|میرے|میری|میرا|ہمارے|ہماری|hamare|hamari|humare|humari'), 'iu');
     // "... and left two sons" / "jis ke do bete" after a son or daughter who died first: those are that child's children (F3).
     var LEFTKIDS = new RegExp(w('left|leaving|chhor|chhore|chhoray|chhori|chore|choray|چھوڑے|چھوڑی|چھوڑا|جس کے|جس کی|jis ke|jis ki|whose'), 'iu');
+    var LEFT = new RegExp(w('left|leaving|leaves|chhor|chor|chora|chhora|chhore|chhoray|choray|چھوڑے|چھوڑی|چھوڑا|چھوڑ'), 'iu');
+    var NUMRE1 = new RegExp(NUMRE.source, 'iu');
     var BEFORE = new RegExp(w('پہلے|pehle|pehlay|pahle|before|earlier'), 'iu');
     var AFTER = new RegExp(w('بعد|baad|bad|after|later'), 'iu');
     var FEM = new RegExp(w('عورت|خاتون|لڑکی|متوفیہ|مرحومہ|بیوہ فوت|aurat|orat|khatoon|khatun|larki|woman|lady|female'), 'iu');
@@ -1406,6 +1443,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var PF = 'والد|باپ|ابو|ابا|walid|waalid|baap|bap|abbu|abba|abu|father', PM = 'والدہ|ماں|امی|اماں|walida|waalida|maa|maan|ammi|amma|mother', AND = '\\s+(?:اور|aur|or|and|&)\\s+';
     var PAIR2 = new RegExp(w('(?:' + PF + ')' + AND + '(?:' + PM + ')|(?:' + PM + ')' + AND + '(?:' + PF + ')'), 'giu');
     var STEPRE = [[new RegExp(w(STEPM), 'giu'), ' stepmother '], [new RegExp(w(STEPF), 'giu'), ' stepfather ']];
+    // People who are not heirs, or whose share cannot simply be divided: never counted without a word (H-1).
+    var NEG = '(?:nahi|nahin|nhi|nahee|نہیں|not)', TAGS = [
+      ['adopted', 'adopted|adoptive|adoption|foster|le ?pala?k|lay ?pala?k|lai ?pala?k|munh? ?bol[aie]|muh ?bol[aie]|mutabann?a|god li(?:ya|ye|yay|yi)|لے پالک|منہ بولا|منہ بولی|منہ بولے|گود لیا|گود لی|گود لیے|متبنی|متبنیٰ'],
+      ['nonmuslim', 'non[- ]?muslims?|not (?:a )?muslims?|muslim nahi|muslim nahin|musalman nahi|musalman nahin|ghai?r muslim|christians?|hindus?|sikhs?|jewish|atheists?|kafir|murtad|apostate|isai|eesai|غیر مسلم|مسلمان نہیں|مسلم نہیں|عیسائی|ہندو|سکھ|کافر|مرتد'],
+      ['missing', 'missing|gum ?shuda|la ?pata|laa ?pata|گمشدہ|گم شدہ|لاپتہ|لا پتہ'],
+      ['unborn', 'pregnant|expecting|unborn|hami?la|haami?la|hamal|حاملہ|حمل']
+    ].map(function (x) { return { k: x[0], re: new RegExp(w(x[1]), 'iu'), no: x[0] === 'nonmuslim' ? null : new RegExp('(?:' + w('not|no|no longer') + '\\s+' + w(x[1]) + '|' + w(x[1]) + '\\s+' + w('(?:hai |hain |thi |ہے |تھی )?' + NEG) + ')', 'giu') }; });
     var MADHAB = [['hanafi', 'حنفی|احناف|hanafi|hanfi'], ['shafii', 'شافعی|shafi|shafii|shafai'], ['maliki', 'مالکی|maliki'], ['hanbali', 'حنبلی|hanbali|humbli'], ['ahlehadith', 'اہل حدیث|اہلِ حدیث|ahle hadees|ahl e hadith|ahle hadith|ahl-e-hadith|wahabi'], ['jafari', 'جعفری|شیعہ|اہل تشیع|jafari|jafria|shia|shiah']]
       .map(function (m) { return [m[0], new RegExp(w(m[1]), 'iu')]; });
     // Money (F2): "Rs 20 lakh", "20 lakh rupay", "60 lakh", "1 lakh 60 hazar", "PKR 1,60,000", "tarka 160000".
@@ -1451,6 +1495,19 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 
       STEPRE.forEach(function (x) { t = t.replace(x[0], x[1]); });
       t = t.replace(PAIR2, ' walidain ');
+      // "wife is not pregnant", "biwi hamila nahi": nothing to say, and the "not" must not remove the wife.
+      TAGS.forEach(function (g) { if (g.no && g.k !== 'adopted') t = t.replace(g.no, ' '); });
+      var told = {};
+      function tell(k, c) {
+        if (told[k]) return;
+        told[k] = true;
+        out.warn.push({
+          adopted: tr('«' + c + '»: لے پالک (منہ بولی) اولاد شرعی وارث نہیں، اس لیے فارم میں شامل نہیں کی۔ اس کے لیے ایک تہائی تک وصیت ہو سکتی ہے؛ مفتی صاحب سے پوچھیں۔', '"' + c + '": an adopted child is not an heir in fiqh, so was not added to the form. A will of up to one third can be made for them; ask a mufti.'),
+          nonmuslim: tr('«' + c + '»: غیر مسلم رشتہ دار مسلمان کا وارث نہیں ہوتا، اس لیے فارم میں شامل نہیں کیا۔ مفتی صاحب سے تصدیق کریں۔', '"' + c + '": a non-Muslim relative does not inherit from a Muslim, so was not added to the form. Confirm with a mufti.'),
+          missing: tr('«' + c + '»: لاپتہ شخص کو فارم میں زندہ گنا گیا ہے۔ اس کا حصہ تقسیم نہیں ہوتا بلکہ روک کر رکھا جاتا ہے جب تک عدالت یا مفتی صاحب فیصلہ نہ کریں۔', '"' + c + '": a missing person is counted as alive in the form. Their share is not handed out but held back until a court or mufti decides.'),
+          unborn: tr('«' + c + '»: پیٹ کا بچہ بھی وارث ہے مگر یہاں شامل نہیں ہو سکتا۔ اس کی پیدائش سے پہلے یہ حساب حتمی نہیں؛ بچے کی پیدائش تک انتظار کریں یا مفتی صاحب سے پوچھیں۔', '"' + c + '": an unborn child is also an heir but cannot be entered here. This result is not final before the birth; wait for it or ask a mufti.')
+        }[k]);
+      }
       var lastBefore = '';
       var clauses = t.split(/[\n\r،,۔;؛*•●▪◦|]+|\s[-–]\s|(?<!\p{L})(?:اور|aur|or|and)(?!\p{L})|\.(?!\d)/u).map(function (c) { return c.replace(/[():"'«»؟?!]+/g, ' ').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
       clauses.forEach(function (c, ci) {
@@ -1475,9 +1532,38 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         if (FEM.test(low) && (aboutDeceased || !found.length || ci === 0)) { out.sex = out.sex || 'f'; hit = true; }
         else if (MAS.test(low) && (aboutDeceased || !found.length || ci === 0)) { out.sex = out.sex || 'm'; hit = true; }
         if (aboutDeceased) hit = true;
+        // "Mother died leaving a wife ...": the first relative is the deceased, not an heir.
+        if (ci === 0 && found.length) {
+          var f1 = found[0], seg1 = low.slice(f1.end, found[1] ? found[1].at : low.length);
+          if (['father', 'mother', 'husband', 'wife', 'son', 'daughter', 'brother', 'sister'].indexOf(f1.rel) >= 0 && !f1.plural && DIED.test(seg1) && LEFT.test(seg1) && !BEFORE.test(seg1)) {
+            out.sex = ['mother', 'wife', 'daughter', 'sister'].indexOf(f1.rel) >= 0 ? 'f' : 'm';
+            hit = true; low = low.slice(0, f1.at) + low.slice(f1.at, f1.end).replace(/./gu, '#') + seg1.replace(DIED, function (s) { return s.replace(/./gu, '#'); }) + low.slice(f1.end + seg1.length);
+            found.shift();
+          }
+        }
+        // Tags in this clause: each one belongs to the relative after it, or to the last one when none follows.
+        var tags = [];
+        TAGS.forEach(function (g) { var tm = g.re.exec(low); if (tm) tags.push({ k: g.k, at: tm.index }); });
+        tags.forEach(function (g) {
+          hit = true;
+          if (g.k === 'adopted' && NO.test(low.slice(0, g.at))) return;
+          tell(g.k, c);
+          var next = found.filter(function (f) { return f.at > g.at; })[0] || found[found.length - 1];
+          if (!next) return;
+          if (g.k === 'unborn') {
+            // "wife pregnant with a son": the child is not counted; "wife, son, and the wife is pregnant": one wife, not two.
+            found = found.filter(function (f) { return f.at < g.at || (f.rel !== 'son' && f.rel !== 'daughter'); });
+            found.forEach(function (f) { if (f.rel === 'wife' && out.counts.wife && !NUMRE1.test(low.slice(0, f.at))) f.again = true; });
+          } else if (g.k !== 'missing') {
+            // "2 sons one adopted": only that one is left out.
+            var m1 = low.slice(next.end, g.at).match(NUMRE);
+            next.less = next.at < g.at && m1 ? numOf(m1[m1.length - 1]) : 99;
+          }
+        });
         var leftKids = LEFTKIDS.test(low) && !DIED.test(low);
         found.forEach(function (f, i) {
           hit = true;
+          if (f.again || f.less === 99) return;
           if (f.rel === 'stepmother' || f.rel === 'stepfather') {
             var sm = f.rel === 'stepmother';
             if (!out.steps[f.rel]) out.notes.push(sm ? tr('سوتیلی والدہ وارث نہیں، اس لیے فارم میں شامل نہیں کیں۔ باپ شریک بہن بھائی لکھے ہوں تو وہ شجرے میں ان کی والدہ کے طور پر خود دکھائی جائیں گی', 'A step-mother is not an heir, so she is not added to the form. When paternal half-brothers or sisters are entered she is shown in the tree as their mother')
@@ -1493,6 +1579,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
           var before = low.slice(i ? found[i - 1].end : 0, f.at), after = low.slice(f.end, found[i + 1] ? found[i + 1].at : low.length);
           var nb = before.match(NUMRE), na = after.match(NUMRE), n = 0;
           if (nb) n = numOf(nb[nb.length - 1]); else if (na && /^\s*[:=]?\s*\S+\s*$/.test(after.split(/\s+/).slice(0, 3).join(' '))) n = numOf(na[0]);
+          if (f.less) n = Math.max(0, (nb ? n : f.plural ? 2 : 1) - f.less);
+          if (f.less && !n) return;
           var neg = NO.test(after) || (/^(?:کوئی|koi|no)\b/u.test(before.trim()) && NO.test(after + ' ' + before));
           var died = DIED.test(after), status = 'alive';
           if (died) status = AFTER.test(after) ? 'after' : 'before';
@@ -1511,6 +1599,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       });
       if (out.counts.husband && !out.sex) out.sex = 'f';
       if (out.counts.wife && !out.sex) out.sex = 'm';
+      if (out.sex === 'f' && out.counts.wife && !out.counts.husband) out.warn.push(tr('فوت ہونے والی عورت ہے مگر بیوی لکھی ہے، اس لیے بیوی شامل نہیں کی۔ شوہر زندہ ہے تو فارم میں چنیں۔', 'The deceased is a woman but a wife is written, so no wife was added. If her husband is alive, choose him in the form.'));
+      if (out.sex === 'm' && out.counts.husband && !out.counts.wife) out.warn.push(tr('فوت ہونے والا مرد ہے مگر شوہر لکھا ہے، اس لیے شوہر شامل نہیں کیا۔ بیوی زندہ ہے تو فارم میں چنیں۔', 'The deceased is a man but a husband is written, so no husband was added. If his wife is alive, choose her in the form.'));
       if (out.counts.husband && out.counts.wife) out.notes.push(tr('شوہر اور بیوی دونوں لکھے ہیں؛ متوفی/متوفیہ کے مطابق ایک ہی رکھا گیا', 'Both a husband and a wife are written; only the one that fits the deceased was kept'));
       if (out.kids === 'none') ['son', 'daughter', 'grandson', 'granddaughter', 'dson', 'ddaughter'].forEach(function (k) { if (out.counts[k]) out.notes.push(EN ? 'It says there are no children, but ' + SHORT[k.replace(/^d/, 'grand')].toLowerCase() + ' is also written; check the form' : 'اولاد نہ ہونے کا لکھا ہے مگر ' + SHORT[k.replace(/^d/, 'grand')] + ' بھی لکھا ہے؛ فارم چیک کریں'); });
       return out;
@@ -1546,6 +1636,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         }
         var gr = (p.groups && p.groups[rel]) || [[n, p.status[rel] || 'alive']], made0 = 0;
         gr.forEach(function (g) { for (var i = 0; i < g[0] && made0 < (MAX[rel] || 9); i++, made0++) add(rel, g[1]); });
+      });
+      Object.keys(p.counts).forEach(function (rel) {
+        var top = VIA[rel] ? 12 : MAX[rel] || 9, n = p.counts[rel];
+        if (rel === 'father' || rel === 'mother' || !(n > top)) return;
+        p.counts[rel] = top;
+        p.warn.push(EN ? 'You wrote ' + n + ' for one kind of relative; the form takes at most ' + top + ' of it' + (rel === 'wife' ? ' (a man can leave at most four wives)' : '') + ', so only ' + top + ' were added.' : 'ایک رشتے کے ' + n + ' افراد لکھے ہیں؛ فارم میں زیادہ سے زیادہ ' + top + ' آ سکتے ہیں' + (rel === 'wife' ? ' (بیویاں زیادہ سے زیادہ چار)' : '') + '، اس لیے ' + top + ' ہی شامل کیے۔');
       });
       made.forEach(function (x) { p.notes.push(EN ? 'Their parent (' + x.toLowerCase() + ') was taken to have died before the deceased, because the form asks for their children only then' : 'ان کے والد / والدہ (' + x + ') کو ' + (s.sex === 'f' ? 'متوفیہ' : 'متوفی') + ' سے پہلے فوت مان لیا، کیونکہ فارم میں ان کی اولاد اسی صورت میں آتی ہے'); });
       if (!p.status.father) p.notes.push(tr('والد کا ذکر نہیں: پہلے فوت مان لیا؛ زندہ ہوں تو فارم میں بدل لیں', 'Father not mentioned: taken to have died before; change it in the form if he is alive'));
