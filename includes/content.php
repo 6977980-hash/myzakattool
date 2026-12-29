@@ -675,7 +675,7 @@ HTML
 		'content' => <<<'HTML'
 <p>Made for Pakistan: amounts in rupees with lakh formatting, gold and silver in tola, and fields for committees, prize bonds and plots. The calculator starts with Hanafi fiqh (Deobandi and Barelvi); you can switch to Ahl-e-Hadith or Shia. Outside Pakistan, use the <a href="/hanafi-zakat-calculator/">Hanafi calculator</a> or the <a href="/">main calculator</a>, which pick your currency automatically. Working abroad with savings in both countries? <a href="/zakat-for-overseas-pakistanis/">Zakat for overseas Pakistanis</a> explains how to add them up and where to pay.</p>
 [zakat_calculator madhab="hanafi" country="PK"]
-[myzt_answer q="Zakat in Pakistan this year:"]Today 1 tola of 24K gold is about [myzt_rate type="gold-tola" currency="PKR"] and the silver nisab (52.5 tola) is about [myzt_rate type="nisab-silver" currency="PKR"] at international rates. If your total wealth is above that for a lunar year, zakat is 2.5%.[/myzt_answer]
+[myzt_answer q="Zakat in Pakistan today:"]Today 1 tola of 24K gold is about [myzt_rate type="gold-tola" currency="PKR"] and the silver nisab (52.5 tola) is about [myzt_rate type="nisab-silver" currency="PKR"] at international rates. If your total wealth is above that for a lunar year, zakat is 2.5%.[/myzt_answer]
 <p><strong>The zakat rate in Pakistan is 2.5% (1/40),</strong> the same as everywhere: Rs 2,500 on every Rs 1 lakh of zakatable wealth. Banks deduct the same 2.5% on 1 Ramadan. The figures for Ramadan 2027 are collected on <a href="/zakat-2027-pakistan/">zakat 2027 Pakistan</a> as they are announced.</p>
 <h2>What to include in Pakistan</h2>
 <ul>
@@ -725,16 +725,16 @@ HTML
 	$p['zakat-2027-pakistan'] = array(
 		'title' => 'Zakat 2027 Pakistan: Dates, Nisab and Fitrana',
 		'seo'   => '{t2027}',
-		'desc'  => 'Ramadan 2027 in Pakistan: bank zakat deduction on 1 Ramadan (about 8 Feb), CZ-50 deadline, when the nisab and fitrana are announced, and last year\'s figures.',
+		'desc'  => 'Ramadan 2027 in Pakistan: bank zakat deduction on 1 Ramadan (about 8 Feb), CZ-50 deadline, when the nisab and fitrana are announced, and the 2026 figures.',
 		'nav'   => 'Zakat 2027 Pakistan',
 		'blurb' => 'dates & updates',
 		'hub'   => 'calculators',
 		'llms'  => true,
 		'content' => <<<'HTML'
 [myzt_answer q="When is zakat deducted in Pakistan in 2027?"]Banks will deduct 2.5% zakat from savings accounts on 1 Ramadan 1448, expected around 8 February 2027 depending on the moon. [myzt_1448 type="bank-nisab"] File a CZ-50 before Ramadan if your fiqh exempts you.[/myzt_answer]
-<p>This page collects every zakat date and figure that matters in Pakistan for Ramadan 2027, with last year's numbers until the new ones are announced. <strong>We update it on announcement day</strong>: the bank nisab, the fitrana and fidya amounts and any change to the CZ-50 process are added here, and on the pages that use them, within hours of the official notice.</p>
+<p>This page collects every zakat date and figure that matters in Pakistan for Ramadan 2027, with the 2026 numbers until the new ones are announced. <strong>We update it on announcement day</strong>: the bank nisab, the fitrana and fidya amounts and any change to the CZ-50 process are added here, and on the pages that use them, within hours of the official notice.</p>
 <h2>Key dates for Ramadan 2027</h2>
-<figure class="wp-block-table"><table><thead><tr><th>What</th><th>When (expected)</th><th>Last year</th></tr></thead><tbody>
+<figure class="wp-block-table"><table><thead><tr><th>What</th><th>When (expected)</th><th>In 2026</th></tr></thead><tbody>
 <tr><td>CZ-50 declaration to your bank</td><td>Before 1 Ramadan; file in December or early January</td><td>Banks asked for it in the weeks before 19 February 2026</td></tr>
 <tr><td>Fitrana and fidya amounts (Council of Islamic Ideology)</td><td>Late January or early February 2027</td><td>Announced 9 February 2026</td></tr>
 <tr><td>Bank deduction nisab notified</td><td>A few days before 1 Ramadan</td><td>Notified 16 February 2026: Rs 5,03,529</td></tr>
@@ -768,7 +768,7 @@ HTML
 		'faq'   => array(
 			array( 'q' => 'Zakat 2027 mein bank kab kaatega?', 'a' => '1 Ramazan 1448 ko, jo chand ke mutabiq taqreeban 8 February 2027 ko hoga. Bank sirf savings aur munafa wale accounts se 2.5% kaat-ta hai jin mein hukoomat ke nisab ke barabar ya zyada raqam ho.' ),
 			array( 'q' => 'What is the zakat nisab for 2027 in Pakistan?', 'a' => 'It has not been announced yet. It is usually notified a few days before 1 Ramadan. For 2026 it was Rs 5,03,529; we add the 2027 figure here on the day it is notified.' ),
-			array( 'q' => 'How much is fitrana in the UK and USA?', 'a' => 'For Ramadan 2026 UK charities such as Al Mustafa Welfare Trust set £5 per person, and the Fiqh Council of North America $10 per person in the USA. The UAE Council for Fatwa set AED 25 and Qatar\'s Ministry of Awqaf QR 15. Check this year\'s amount with your mosque.' ),
+			array( 'q' => 'How much is fitrana in the UK and USA?', 'a' => 'For Ramadan 2026 UK charities such as Al Mustafa Welfare Trust set £5 per person, and the Fiqh Council of North America $10 per person in the USA. The UAE Council for Fatwa set AED 25 and Qatar\'s Ministry of Awqaf QR 15. Check the 2027 amount with your mosque.' ),
 			array( 'q' => 'Fitrana 2027 kitna hai?', 'a' => 'Abhi elaan nahi hua. 2026 mein Islami Nazriati Council ne gandum ke hisab se Rs 300 aur khajoor ke hisab se Rs 1,600 fi kas diya tha.' ),
 			array( 'q' => 'When should I submit the CZ-50 form for 2027?', 'a' => 'Before 1 Ramadan 1448 (about 8 February 2027), and better in December or early January so the bank can mark your account. Ask your branch for its cut-off date.' ),
 		),
@@ -978,7 +978,7 @@ HTML
 <p>Pick your currency in the calculator and it starts from the local figure for Ramadan 1447 (2026). The Fiqh Council of North America set fidya at $15 a day and the UAE Council for Fatwa at AED 20 a day; where no separate fidya figure was given, the calculator uses one fitrana per day, as in the Hanafi madhab.</p>
 [myzt_fitrana_intl]
 <h2>Fidya for 30 fasts</h2>
-<p>At the 2026 amounts of the Council of Islamic Ideology, fidya for a whole month of 30 fasts is 30 × Rs 300 = Rs 9,000 by wheat, or 30 × Rs 1,600 = Rs 48,000 by dates. In 2025 the same month was Rs 6,600 by wheat. A kaffara by feeding 60 people at Rs 300 is Rs 18,000. The fidya for 2027 follows the fitrana amount announced next Ramadan; past years are listed on the <a href="/fitrana-calculator/">fitrana calculator</a>.</p>
+<p>At the 2026 amounts of the Council of Islamic Ideology, fidya for a whole month of 30 fasts is 30 × Rs 300 = Rs 9,000 by wheat, or 30 × Rs 1,600 = Rs 48,000 by dates. In 2025 the same month was Rs 6,600 by wheat. A kaffara by feeding 60 people at Rs 300 is Rs 18,000. The fidya for 2027 follows the fitrana amount announced for Ramadan 2027; past years are listed on the <a href="/fitrana-calculator/">fitrana calculator</a>.</p>
 <p>Read the full guides: <a href="/roza-fidya/">roza fidya: who pays and how much</a> and <a href="/kaffara-for-breaking-a-fast/">kaffara for breaking a fast</a>. Also see the <a href="/fitrana-calculator/">fitrana calculator</a> and <a href="/who-can-receive-zakat/">who can receive zakat</a>; fidya and kaffara go to the same poor and needy people.</p>
 [myzt_faq]
 HTML

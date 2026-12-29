@@ -8,3 +8,4 @@ done
 echo "PHP lint OK"
 php tests/pages.test.php
 php tests/installer.test.php
+php tests/year.test.php

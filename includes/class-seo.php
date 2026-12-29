@@ -164,8 +164,22 @@ class MYZT_SEO {
 		);
 	}
 
+	/**
+	 * Pages whose {cyear} title keeps an older year for now, because people still search with that year:
+	 * slug => year. Search Console, 30 Nov to 27 Dec 2026: 451 impressions for "... 2026" queries on these
+	 * two pages, none for "... 2027". Delete a line once 2027 searches overtake it.
+	 */
+	const TITLE_YEAR_HOLD = array(
+		'haq-mehr-calculator' => '2026',
+		'haq-mehr-guide'      => '2026',
+	);
+
 	public static function page_title( $post_id ) {
-		$t = get_post_meta( $post_id, '_myzt_title', true );
+		$t    = (string) get_post_meta( $post_id, '_myzt_title', true );
+		$slug = get_post_field( 'post_name', $post_id );
+		if ( isset( self::TITLE_YEAR_HOLD[ $slug ] ) ) {
+			$t = str_replace( '{cyear}', self::TITLE_YEAR_HOLD[ $slug ], $t );
+		}
 		return $t ? self::fill( $t ) : '';
 	}
 
