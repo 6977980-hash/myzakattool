@@ -266,7 +266,7 @@ HTML
 <p>Not eligible for CZ-50 but want to pay zakat yourself? Keeping savings in a current account avoids the automatic deduction; then pay your full zakat on your own date.</p>
 <h2>Bank nisab in past years</h2>
 [myzt_history type="bank-nisab"]
-<p>This figure only decides whether an account is deducted. Your own zakat uses the shar'i nisab on your zakat date; see <a href="/nisab/">nisab today</a> for the difference, and <a href="/zakat-2027-pakistan/">zakat 2027 Pakistan</a> for this season's dates.</p>
+<p>This figure only decides whether an account is deducted. Your own zakat uses the shar'i nisab on your zakat date; see <a href="/nisab/">nisab today</a> for the difference, and <a href="/zakat-2027-pakistan/">zakat 2027 Pakistan</a> for the Ramadan 2027 dates.</p>
 <h2>Do I have to pay zakat again?</h2>
 <p>You pay the difference. Calculate your full zakat on all your wealth, then subtract what the bank already deducted. In our calculator, tap <strong>Already paid</strong> and enter the bank's deduction: it shows what is still left to pay. The bank looks at one account, on one fixed date, with the government's nisab. Your own zakat covers gold, cash at home, other accounts and business assets, on your own zakat date.</p>
 <h2>Example</h2>

@@ -26,6 +26,27 @@ class MYZT_Cache {
 	public static function init() {
 		add_action( self::WARM, array( __CLASS__, 'warm' ) );
 		add_action( 'init', array( __CLASS__, 'key_file' ), 0 );
+		add_action( 'wp_loaded', array( __CLASS__, 'new_year' ) );
+	}
+
+	/**
+	 * Titles with {cyear} and the footer's © year change by themselves on 1 January (UTC), but cached copies
+	 * would keep the old year. The first request of a new year purges and re-warms the whole site, once:
+	 * update_option() returns true only for the request that changed the value.
+	 */
+	public static function new_year() {
+		$y = gmdate( 'Y' );
+		if ( get_option( 'myzt_cache_year' ) === $y || ! update_option( 'myzt_cache_year', $y, true ) ) {
+			return;
+		}
+		do_action( 'litespeed_purge_all' );
+		$changed = array();
+		foreach ( get_posts( array( 'post_type' => array( 'page', 'post' ), 'post_status' => 'publish', 'numberposts' => -1 ) ) as $p ) {
+			if ( false !== strpos( (string) get_post_meta( $p->ID, '_myzt_title', true ), '{cyear}' ) && ! isset( MYZT_SEO::TITLE_YEAR_HOLD[ $p->post_name ] ) ) {
+				$changed[] = $p->ID;
+			}
+		}
+		self::released( $changed );
 	}
 
 	/** Published pages and guides whose HTML, title or description shows a live rate. */

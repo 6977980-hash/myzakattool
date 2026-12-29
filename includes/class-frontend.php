@@ -834,7 +834,7 @@ class MYZT_Frontend {
 		}
 		return $r
 			? esc_html( 'The fitrana for Ramadan 1448 is ' . $r[2] . ' per person (' . $r[3] . '); the fitrana calculator uses these amounts.' )
-			: 'The fitrana for Ramadan 1448 has not been announced yet. Last year the Council of Islamic Ideology gave Rs 300 per person by wheat and Rs 1,600 by dates; in 2025 it was Rs 220 by wheat. When the 2027 amounts are out, the calculator switches to them on the same day.';
+			: 'The fitrana for Ramadan 1448 has not been announced yet. For Ramadan 2026 the Council of Islamic Ideology gave Rs 300 per person by wheat and Rs 1,600 by dates; in 2025 it was Rs 220 by wheat. When the 2027 amounts are out, the calculator switches to them on the same day.';
 	}
 
 	public static function official() {
