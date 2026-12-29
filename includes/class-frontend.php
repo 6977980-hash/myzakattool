@@ -247,10 +247,12 @@ class MYZT_Frontend {
 		return ( '' === $rest ? '' : preg_replace( '/\B(?=(\d{2})+(?!\d))/', ',', $rest ) . ',' ) . $last;
 	}
 
-	/** Year of the fitrana amounts in use: the coming season once the owner enters them, else 2026 (CII 1447). */
+	/**
+	 * Year in the fitrana and fidya titles: the calendar year, changed on 1 January even before the new amounts
+	 * are announced (owner, 30 Dec 2026). The pages themselves name the year each amount belongs to.
+	 */
 	public static function fitrana_year() {
-		$c = self::fitrana_config( MYZT_Settings::get() );
-		return $c['fallback'] ? 2026 : MYZT_Installer::season_year();
+		return (int) gmdate( 'Y' );
 	}
 
 	public static function page_url( $slug ) {

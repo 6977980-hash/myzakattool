@@ -30,7 +30,7 @@ class MYZT_Cache {
 	}
 
 	/**
-	 * Titles with {cyear} and the footer's © year change by themselves on 1 January (UTC), but cached copies
+	 * Titles with {cyear} or {fyear} and the footer's © year change by themselves on 1 January (UTC), but cached copies
 	 * would keep the old year. The first request of a new year purges and re-warms the whole site, once:
 	 * update_option() returns true only for the request that changed the value.
 	 */
@@ -42,7 +42,7 @@ class MYZT_Cache {
 		do_action( 'litespeed_purge_all' );
 		$changed = array();
 		foreach ( get_posts( array( 'post_type' => array( 'page', 'post' ), 'post_status' => 'publish', 'numberposts' => -1 ) ) as $p ) {
-			if ( false !== strpos( (string) get_post_meta( $p->ID, '_myzt_title', true ), '{cyear}' ) && ! isset( MYZT_SEO::TITLE_YEAR_HOLD[ $p->post_name ] ) ) {
+			if ( preg_match( '/\{[cf]year\}/', (string) get_post_meta( $p->ID, '_myzt_title', true ) ) ) {
 				$changed[] = $p->ID;
 			}
 		}

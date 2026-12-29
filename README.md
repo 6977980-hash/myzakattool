@@ -63,7 +63,7 @@ If Rank Math, Yoast, AIOSEO or SEOPress is activated, the plugin turns off its o
 
 ## Years in titles
 
-`{year}` is the coming zakat season, `{cyear}` the calendar year, `{fyear}` the year of the fitrana amounts in use. They and the footer year change by themselves; `MYZT_Cache::new_year()` clears the page cache once on 1 January (UTC). `MYZT_SEO::TITLE_YEAR_HOLD` keeps an older year in the title of a page people still search with that year: delete its line once Search Console shows the new year ahead.
+`{year}` is the coming zakat season, `{cyear}` the calendar year, `{fyear}` the year of the fitrana and fidya pages (the calendar year; the pages say which year each amount is for). They and the footer year change by themselves; `MYZT_Cache::new_year()` clears the page cache once on 1 January (UTC).
 
 ## Recommended WordPress setup
 
