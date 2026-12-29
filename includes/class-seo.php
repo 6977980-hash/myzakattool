@@ -139,7 +139,7 @@ class MYZT_SEO {
 
 	/**
 	 * Placeholders in titles and descriptions: {year} the coming zakat season, {cyear} this calendar
-	 * year (live-rate pages, FIX-142), {fyear} the year of the fitrana amounts in use, and
+	 * year (live-rate pages, FIX-142), {fyear} the year of the fitrana and fidya pages, and
 	 * {t2027} the 2027 page title with the 1448 figures once announced (FIX-215), and
 	 * {rate:TYPE} today's figure from [myzt_rate] (FIX-164). $live false (stored excerpts) writes
 	 * "today's rate" instead of a number that would go stale.
@@ -164,22 +164,8 @@ class MYZT_SEO {
 		);
 	}
 
-	/**
-	 * Pages whose {cyear} title keeps an older year for now, because people still search with that year:
-	 * slug => year. Search Console, 30 Nov to 27 Dec 2026: 451 impressions for "... 2026" queries on these
-	 * two pages, none for "... 2027". Delete a line once 2027 searches overtake it.
-	 */
-	const TITLE_YEAR_HOLD = array(
-		'haq-mehr-calculator' => '2026',
-		'haq-mehr-guide'      => '2026',
-	);
-
 	public static function page_title( $post_id ) {
-		$t    = (string) get_post_meta( $post_id, '_myzt_title', true );
-		$slug = get_post_field( 'post_name', $post_id );
-		if ( isset( self::TITLE_YEAR_HOLD[ $slug ] ) ) {
-			$t = str_replace( '{cyear}', self::TITLE_YEAR_HOLD[ $slug ], $t );
-		}
+		$t = get_post_meta( $post_id, '_myzt_title', true );
 		return $t ? self::fill( $t ) : '';
 	}
 

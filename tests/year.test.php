@@ -1,6 +1,6 @@
 <?php
 /**
- * Year wording around 1 January: held titles, and the one cache purge of a new year.
+ * Year wording around 1 January: titles, and the one cache purge of a new year.
  * Run: php tests/year.test.php
  */
 define( 'ABSPATH', __DIR__ );
@@ -10,6 +10,7 @@ $pages   = array(
 	1 => (object) array( 'ID' => 1, 'post_name' => 'haq-mehr-calculator', 'seo' => 'Haq Mehr Calculator {cyear}' ),
 	2 => (object) array( 'ID' => 2, 'post_name' => 'nisab', 'seo' => 'Zakat Nisab {cyear} Today' ),
 	3 => (object) array( 'ID' => 3, 'post_name' => 'about', 'seo' => 'About' ),
+	4 => (object) array( 'ID' => 4, 'post_name' => 'fitrana-calculator', 'seo' => 'Fitrana Calculator {fyear}' ),
 );
 function get_option( $k ) {
 	global $options;
@@ -59,7 +60,7 @@ class MYZT_Installer {
 }
 class MYZT_Frontend {
 	public static function fitrana_year() {
-		return 2026;
+		return (int) gmdate( 'Y' );
 	}
 	public static function title_2027() {
 		return '';
@@ -77,24 +78,13 @@ function check( $ok, $msg ) {
 	}
 }
 $y = gmdate( 'Y' );
-check( 'Haq Mehr Calculator 2026' === MYZT_SEO::page_title( 1 ), 'a held page keeps its year' );
-check( "Zakat Nisab $y Today" === MYZT_SEO::page_title( 2 ), 'any other page shows this year' );
-
-// Every held slug must exist and use {cyear}, or the hold does nothing.
-function esc_attr( $s ) {
-	return $s;
-}
-require __DIR__ . '/../includes/content.php';
-require __DIR__ . '/../includes/content-urdu.php';
-$defs = array_merge( myzt_content_pages(), myzt_content_urdu(), myzt_content_posts() );
-foreach ( array_keys( MYZT_SEO::TITLE_YEAR_HOLD ) as $slug ) {
-	check( isset( $defs[ $slug ] ) && false !== strpos( $defs[ $slug ]['seo'], '{cyear}' ), "$slug is a page with {cyear} in its title" );
-}
+check( "Haq Mehr Calculator $y" === MYZT_SEO::page_title( 1 ), 'the haq mehr title shows this year' );
+check( "Zakat Nisab $y Today" === MYZT_SEO::page_title( 2 ), 'the nisab title shows this year' );
 
 $options['myzt_cache_year'] = (string) ( $y - 1 );
 MYZT_Cache::new_year();
 check( 1 === $purges, 'the first request of a new year purges the cache' );
-check( array( 2 ) === $asked, 'only pages whose title changed are sent to IndexNow' );
+check( array( 1, 2, 4 ) === $asked, 'only pages whose title changed are sent to IndexNow' );
 MYZT_Cache::new_year();
 check( 1 === $purges, 'later requests do not purge again' );
 if ( $fail ) {
