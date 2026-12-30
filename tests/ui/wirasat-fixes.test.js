@@ -292,3 +292,42 @@ for (const lang of ['ur', 'en']) test('wives stand right, left, then outside, of
 		await ctx.close();
 	}
 });
+
+test('each wife\'s children are entered under her and drawn under her; the shares stay the same', async () => {
+	const { ctx, f, errors } = await open('#w=' + enc({ a: { cash: { amount: '160000' } }, p: [['father', 0, -1, ''], ['mother', 0, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, '']] }));
+	assert.equal(await f.$('.wk'), null, 'one living wife: nothing extra is asked');
+	const before = byName(await rows(f));
+	await f.click('[data-step^="r-wife-"][data-d="1"]');
+	assert.equal((await f.$$('.wk')).length, 2);
+	await f.selectOption('[data-status="p5"]', 'divorced');
+	await f.selectOption('[data-mum="p4"]', 'p3');
+	assert.equal(await f.$$eval('.wk [data-name="p4"]', (e) => e.length), 1, 'moved under the first wife');
+	await f.click('[data-step="w-p5-son"][data-d="1"]');
+	await f.click('[data-step="w-p5-daughter"][data-d="1"]');
+	await f.click('[data-step^="r-daughter-"][data-d="1"]');
+	assert.match(await f.textContent('#summary'), /بیٹے2.*بیٹیاں2/);
+	await f.selectOption('[data-status="p6"]', 'before');
+	await f.click('[data-step="k-p6-grandson"][data-d="1"]');
+	await f.selectOption('[data-status="p6"]', 'alive');
+	await f.click('#go');
+	const r = byName(await rows(f));
+	assert.equal(r['بیوی 1'][1], before['بیوی'][1]);
+	assert.equal(r['بیٹا 1'][1], r['بیٹا 2'][1], 'sons of both wives get the same');
+	assert.equal(r['بیٹی 1'][1], r['بیٹی 2'][1]);
+	const col = await f.evaluate(() => {
+		const c = (id) => { const b = document.querySelector('#tree [data-node="' + id + '"] .shape').getBoundingClientRect(); return b.left + b.width / 2; };
+		return { w1: c('p3'), s1: c('p4'), w2: c('p5'), s2: c('p6'), d2: c('p7'), self: c('self'), d: c('p8') };
+	});
+	assert.ok(Math.abs(col.w1 - col.s1) < 3, 'the only son of the first wife stands right under her');
+	assert.ok(Math.abs(col.w2 - (col.s2 + col.d2) / 2) < 8, 'the second wife\'s two children are centred under her');
+	assert.ok(Math.abs(col.self - col.d) < 8, 'a child without a chosen mother stays under the deceased');
+	const link = await f.inputValue('#shLink');
+	const o = await open('#w=' + link.split('#w=')[1]);
+	assert.equal((await o.f.$$('.wk [data-name]')).length, 3, 'the mothers are kept in the share link');
+	await o.ctx.close();
+	// Removing a wife keeps her children.
+	await f.click('[data-step^="r-wife-"][data-d="-1"]');
+	assert.match(await f.textContent('#summary'), /بیٹے2.*بیٹیاں2/);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});

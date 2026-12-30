@@ -80,6 +80,8 @@ input.in[aria-invalid="true"] { border-color: var(--warn); box-shadow: inset 0 0
 .row > *, .people > * { min-width: 0; }
 .p input.in { flex: 1 1 130px; width: auto; min-width: 0; max-width: 100%; }
 .p select.in { flex: 1 1 210px; width: auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.kids.wk { background: var(--accent-soft); }
+.kids.wk .p { flex-basis: 100%; }
 .kids { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: var(--warn-soft); border-radius: 8px; padding: 6px 10px; font-size: 13px; flex-basis: 100%; }
 .group { font-family: var(--display); font-size: 17px; color: var(--muted); padding-top: 6px; }
 details.more > summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
@@ -115,6 +117,7 @@ details.more[open] > summary { margin-bottom: 6px; }
 .trow.start { justify-content: flex-start; }
 /* The deceased's own family (spouses, children, grandchildren) on the right, brothers, sisters, uncles and aunts with their children on the left, so no line crosses another family's. */
 .trow.split { justify-content: center; gap: 44px; }
+.fam { display: grid; gap: 34px 26px; justify-content: center; }
 .blk { display: grid; gap: 34px; align-content: start; }
 .thead { text-align: center; display: grid; gap: 6px; }
 .tree h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 26px; }
@@ -389,7 +392,14 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var gone = [id];
     for (var i = 0; i < gone.length; i++) st.people.forEach(function (p) { if (p.parent === gone[i] && gone.indexOf(p.id) < 0) gone.push(p.id); });
     st.people = st.people.filter(function (p) { return gone.indexOf(p.id) < 0; });
+    // A removed wife's children stay the deceased's children: they go back to the children section.
+    st.people.forEach(function (p) { if (p.mum && gone.indexOf(p.mum) >= 0) delete p.mum; });
   }
+  // A son's or daughter's mother (mum) is the id of one of the wives entered, used by the form and the shajra only:
+  // the engine never sees it, because every child of the deceased inherits alike whichever wife is the mother.
+  function mumKids(id, rel) { return st.people.filter(function (p) { return p.mum === id && (!rel || p.rel === rel); }); }
+  // Asked when it is not obvious: two or more wives, or the only wife is divorced or died before.
+  function asksMum(w) { return of('wife').length > 1 || gone(w) || mumKids(w.id).length > 0; }
   // "متوفی" for a man, "متوفیہ" for a woman, used in every step once the sex is chosen.
   function MW() { return tr(st.sex === 'f' ? 'متوفیہ' : 'متوفی', 'the deceased'); }
   function dname() { return st.name || MW(); }
@@ -514,13 +524,26 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     return h;
   }
   function personRow(p) {
-    return '<div class="p"><span class="idx">' + esc(SHORT[p.rel] + ' ' + (of(p.rel).indexOf(p) + 1)) + '</span>' + nameInput(p) + statusSelect(p) + kidsBlock(p) + '</div>';
+    return '<div class="p"><span class="idx">' + esc(SHORT[p.rel] + ' ' + (of(p.rel).indexOf(p) + 1)) + '</span>' + nameInput(p) + statusSelect(p) + mumSelect(p) + kidsBlock(p) + wifeKids(p) + '</div>';
+  }
+  // The children of this wife, entered right under her.
+  function wifeKids(p) {
+    if (p.rel !== 'wife' || !asksMum(p)) return '';
+    return '<div class="kids wk"><span>' + esc(EN ? 'Children of ' + label(p) + ' and the deceased:' : label(p) + ' سے متوفی کی اولاد:') + '</span><span>' + KS + ' ' + stepper('w-' + p.id + '-son', mumKids(p.id, 'son').length) + '</span><span>' + KD + ' ' + stepper('w-' + p.id + '-daughter', mumKids(p.id, 'daughter').length) + '</span>' +
+      mumKids(p.id, 'son').concat(mumKids(p.id, 'daughter')).map(personRow).join('') + '</div>';
+  }
+  // A child entered in the children section can be moved under a wife.
+  function mumSelect(p) {
+    var w = of('wife').filter(asksMum);
+    if ((p.rel !== 'son' && p.rel !== 'daughter') || p.mum || !w.length) return '';
+    return '<select class="in" data-mum="' + p.id + '" aria-label="' + esc(label(p) + tr(' کی والدہ', ': mother')) + '"><option value="">' + tr('کس بیوی سے ہے؟ (نہیں چنا)', 'Which wife is the mother? (not chosen)') + '</option>' + w.map(function (x) { return '<option value="' + x.id + '">' + esc(tr('والدہ: ', 'Mother: ') + label(x)) + '</option>'; }).join('') + '</select>';
   }
   function stepper(key, n) {
     return '<span class="step"><button type="button" data-step="' + key + '" data-d="-1" aria-label="' + tr('کم کریں', 'Fewer') + '">−</button><output>' + n + '</output><button type="button" data-step="' + key + '" data-d="1" aria-label="' + tr('زیادہ کریں', 'More') + '">+</button></span>';
   }
   function countRow(rel, lab, max, sub) {
-    var list = of(rel);
+    var all = of(rel), list = all.filter(function (p) { return !p.mum; }), under = all.length - list.length;
+    if (under) { sub = EN ? under + ' already entered under the wives above; add here only those whose mother is not listed' : under + ' اوپر بیویوں کے ساتھ درج ہیں؛ یہاں صرف وہ لکھیں جن کی والدہ اوپر نہیں چنی'; }
     var h = '<div class="row"><div class="rh"><span class="lab">' + esc(lab) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + stepper('r-' + rel + '-' + max, list.length) + '</div>';
     if (list.length) h += '<div class="people">' + list.map(personRow).join('') + '</div>';
     return h + '</div>';
@@ -568,8 +591,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var key = b.dataset.step, d = +b.dataset.d, m;
     if ((m = /^r-(\w+)-(\d+)$/.exec(key))) {
       var rel = m[1], max = +m[2], list = of(rel);
+      if (d < 0) list = list.filter(function (q) { return !q.mum; });
       if (d > 0 && list.length < max) st.people.push({ id: newId(), rel: rel, name: '', status: 'alive' });
       if (d < 0 && list.length) removeTree(list[list.length - 1].id);
+    } else if ((m = /^w-(\w+)-(son|daughter)$/.exec(key))) {
+      var mk = mumKids(m[1], m[2]);
+      if (d > 0 && of(m[2]).length < 12) st.people.push({ id: newId(), rel: m[2], name: '', status: 'alive', mum: m[1] });
+      if (d < 0 && mk.length) removeTree(mk[mk.length - 1].id);
     } else if ((m = /^k-(\w+)-(\w+)$/.exec(key))) {
       var pid = m[1], krel = m[2], ks = kidsOf(pid).filter(function (q) { return q.rel === krel; });
       if (d > 0 && ks.length < 12) st.people.push({ id: newId(), rel: krel, name: '', status: 'alive', parent: pid });
@@ -586,6 +614,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     if (p) { p.name = e.target.value.slice(0, 40); changed(); }
   });
   form.addEventListener('change', function (e) {
+    var kid = byId(e.target.dataset.mum);
+    if (kid && e.target.value) {
+      kid.mum = e.target.value;
+      renderPeople(); changed();
+      var moved = document.querySelector('[data-name="' + kid.id + '"]'); if (moved) moved.focus({ preventScroll: true });
+      return;
+    }
     var id = e.target.dataset.status;
     if (!id) return;
     var p = byId(id);
@@ -942,7 +977,16 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     // Wives by turns: the first on the right of the deceased, the second on the left, the third and fourth outside them.
     // A row starts on the right in Urdu and on the left in English.
     var right = sp.filter(function (p, i) { return p.rel === 'wife' && i % 2 === 0; }), left = sp.filter(function (p) { return right.indexOf(p) < 0; });
-    var own = row(EN ? nodes(left.reverse()) + selfNode() + nodes(right) : nodes(right.reverse()) + selfNode() + nodes(left)) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
+    var line = EN ? left.slice().reverse().concat([null], right) : right.slice().reverse().concat([null], left);
+    var own;
+    if (ch.some(function (p) { return p.mum; })) {
+      // Children under their own mother: one column for each wife and one for the deceased (children whose mother is not
+      // chosen), so every mother's line stays inside her column.
+      own = '<div class="fam">' + line.map(function (w, i) {
+        var mine = ch.filter(function (p) { return w ? p.mum === w.id : !p.mum; }), low2 = under(mine);
+        return [w ? nodes([w]) : selfNode(), nodes(mine), nodes(low2)].map(function (x, j) { return x ? '<div class="trow" style="grid-area:' + (j + 1) + '/' + (i + 1) + '">' + x + '</div>' : ''; }).join('');
+      }).join('') + '</div>';
+    } else own = row(line.map(function (w) { return w ? nodes([w]) : selfNode(); }).join('')) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
     var blk = function (a, b) { return a.length ? '<div class="blk">' + row(nodes(a)) + (b && b.length ? row(nodes(b)) : '') + '</div>' : ''; };
     if (sibs.length || psibs.length || msibs.length || pat.length || mat.length) h += '<div class="trow split">' + blk(pat, patLow) + blk(psibs, psibLow) + '<div class="blk">' + own + '</div>' + blk(sibs, sibLow) + blk(msibs, msibLow) + blk(mat) + '</div>';
     else h += own;
@@ -990,7 +1034,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       var me = pt(p.id);
       if (!me) return;
       if (p.parent) { var par = pt(p.parent); if (par) elbow(par, me); return; }
-      if (p.rel === 'son' || p.rel === 'daughter') elbow(self, me);
+      if (p.rel === 'son' || p.rel === 'daughter') elbow(p.mum && pt(p.mum) || self, me);
       else if (PAIR[p.rel]) {
         // Parents and grandparents: a couple when both are drawn, else a single line to their child.
         var pr = PAIR[p.rel], A = of(pr[0])[0], B = of(pr[1])[0], K = pr[2] === 'self' ? self : of(pr[2])[0] && pt(of(pr[2])[0].id);
@@ -1261,7 +1305,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function pack() {
     var a = {};
     Object.keys(st.assets).forEach(function (k) { if (st.assets[k].on) { a[k] = {}; Object.keys(st.assets[k]).forEach(function (x) { if (x !== 'on' && st.assets[k][x]) a[k][x] = st.assets[k][x]; }); } });
-    var o = { v: 1, x: st.sex, m: st.madhab, n: st.name || '', d: st.debts || '', l: st.will || '', w: cur && cur.view === 'fiqh' ? 'fiqh' : 'law', a: a, p: st.people.map(function (p) { return [p.rel, STC.indexOf(p.status), p.parent ? st.people.indexOf(byId(p.parent)) : -1, p.name || '']; }) };
+    var o = { v: 1, x: st.sex, m: st.madhab, n: st.name || '', d: st.debts || '', l: st.will || '', w: cur && cur.view === 'fiqh' ? 'fiqh' : 'law', a: a, p: st.people.map(function (p) { return [p.rel, STC.indexOf(p.status), p.parent ? st.people.indexOf(byId(p.parent)) : -1, p.name || ''].concat(p.mum ? [st.people.indexOf(byId(p.mum))] : []); }) };
     return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function unpack(code) {
@@ -1282,6 +1326,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         s2.people.push({ id: 'p' + (i + 1), rel: q[0], status: STC[q[1]] === 'divorced' && q[0] !== 'wife' ? 'alive' : STC[q[1]] || 'alive', name: String(q[3] || '').slice(0, 40) });
         if (par >= 0) s2.people[i].parent = 'p' + (par + 1);
       }
+      o.p.forEach(function (q, n) { var w = s2.people[q[4]]; if (w && w.rel === 'wife' && (q[0] === 'son' || q[0] === 'daughter') && !s2.people[n].parent) s2.people[n].mum = w.id; });
       if (W.validate(s2.people, s2.sex).length) return null;
       s2.seq = s2.people.length; s2.shown = true;
       return s2;
