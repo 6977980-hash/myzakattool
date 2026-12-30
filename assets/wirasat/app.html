@@ -1426,11 +1426,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     return l.length ? a + (x.length ? ' (' + x.join(SEP) + ')' : '') : '0';
   }
   function assetLine() {
-    var a = st.assets, out = [];
-    if (a.cash.on) out.push([tr('رقم', 'Cash'), rs(num(a.cash.amount))]);
-    if (a.land.on) out.push([tr('جائیداد', 'Land'), [num(a.land.kanal) + tr(' کنال', ' kanal'), num(a.land.marla) + tr(' مرلہ', ' marla'), num(a.land.foot) ? num(a.land.foot) + tr(' فٹ', ' sq ft') : ''].filter(Boolean).join(' ') + (num(a.land.value) ? tr('، قیمت ', ', value ') + rs(num(a.land.value)) : '') + (st.madhab === 'jafari' && num(a.land.build) ? tr('، عمارت ', ', buildings ') + rs(num(a.land.build)) : '')]);
-    if (a.gold.on) out.push([tr('سونا', 'Gold'), num(a.gold.tola) + tr(' تولہ', ' tola')]);
-    if (a.silver.on) out.push([tr('چاندی', 'Silver'), num(a.silver.tola) + tr(' تولہ', ' tola')]);
+    var a = st.assets, out = [], blankOnes = blankAssets(), none = tr('مقدار نہیں لکھی', 'not entered');
+    var line = function (k, name, text) { if (a[k].on) out.push([name, blankOnes.indexOf(k) >= 0 ? none : text]); };
+    line('cash', tr('رقم', 'Cash'), rs(num(a.cash.amount)));
+    line('land', tr('جائیداد', 'Land'), [num(a.land.kanal) + tr(' کنال', ' kanal'), num(a.land.marla) + tr(' مرلہ', ' marla'), num(a.land.foot) ? num(a.land.foot) + tr(' فٹ', ' sq ft') : ''].filter(Boolean).join(' ') + (num(a.land.value) ? tr('، قیمت ', ', value ') + rs(num(a.land.value)) : '') + (st.madhab === 'jafari' && num(a.land.build) ? tr('، عمارت ', ', buildings ') + rs(num(a.land.build)) : ''));
+    line('gold', tr('سونا', 'Gold'), num(a.gold.tola) + tr(' تولہ', ' tola'));
+    line('silver', tr('چاندی', 'Silver'), num(a.silver.tola) + tr(' تولہ', ' tola'));
     if (num(st.debts)) out.push([tr('کفن دفن، قرض، مہر', 'Funeral, debts, mehr'), '− ' + rs(num(st.debts))]);
     if (num(st.will)) out.push([tr('وصیت', 'Will'), '− ' + rs(num(st.will))]);
     return out;
@@ -1503,6 +1504,14 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   }
   // The estate that is divided: funeral costs, debts (with mehr) and the will (up to a third) come out first, from the cash and,
   // when that is not enough, from the land (its value typed by the user), gold and silver (today's rate) in proportion (F6).
+  function blankAssets() {
+    var a = st.assets, q = { cash: num(a.cash.amount), land: num(a.land.kanal) + num(a.land.marla) + num(a.land.foot), gold: num(a.gold.tola), silver: num(a.silver.tola) };
+    return ['cash', 'land', 'gold', 'silver'].filter(function (k) { return a[k].on && !(q[k] > 0); });
+  }
+  function emptyNote() {
+    var n = blankAssets().map(function (k) { return { cash: tr('رقم', 'the cash amount'), land: tr('زمین کا رقبہ', 'the land area'), gold: tr('سونے کا وزن', 'the weight of the gold'), silver: tr('چاندی کا وزن', 'the weight of the silver') }[k]; });
+    return n.length ? '<p class="hint note-box" id="emptyNote">' + tr('آپ نے ' + n.join('، ') + ' نہیں لکھا، اس لیے یہاں ہر وارث کا اس میں سے صرف حصہ اور فیصد ہے۔ اوپر "ترکہ" میں لکھ کر دوبارہ حساب لگائیں تو ہر وارث کی مقدار بھی آ جائے گی۔', 'You did not enter ' + n.join(', ') + ', so only the share and the percentage of it are shown. Enter it under "Estate" above and calculate again to see how much each heir gets.') + '</p>' : '';
+  }
   function estate() {
     var a = st.assets, e = {}, items = [];
     var build = st.madhab === 'jafari' && a.land.on ? Math.min(num(a.land.build), num(a.land.value) || Infinity) : 0;
@@ -1523,11 +1532,16 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if (c0 && c0.qty) k.cash = (left - ne.willUsed) / c0.qty;
     }
     e.net = ne; e.short = ne.shortfall > 0.5;
-    if (a.cash.on) e.cash = Math.max(0, num(a.cash.amount) * k.cash);
+    // An asset that was chosen but left empty is not part of the result: "0 kanal 0 marla" or "Rs 0" beside a share of 1/8
+    // reads as if the heir got nothing. emptyNote() names it under the table.
+    e.empty = blankAssets();
+    var has = function (x) { return a[x].on && e.empty.indexOf(x) < 0; };
+    if (has('cash')) e.cash = Math.max(0, num(a.cash.amount) * k.cash);
     // Whole raqba in marlas, or in feet when feet were given; each heir's share is taken from that total.
-    if (a.land.on) { var marlas = num(a.land.kanal) * 20 + num(a.land.marla); e.ft = num(a.land.foot) > 0; e.land = (e.ft ? marlas * FT() + num(a.land.foot) : marlas) * k.land; e.build = build * k.land; }
-    if (a.gold.on) e.gold = num(a.gold.tola) * k.gold;
-    if (a.silver.on) e.silver = num(a.silver.tola) * k.silver;
+    if (a.land.on) e.build = build * k.land;
+    if (has('land')) { var marlas = num(a.land.kanal) * 20 + num(a.land.marla); e.ft = num(a.land.foot) > 0; e.land = (e.ft ? marlas * FT() + num(a.land.foot) : marlas) * k.land; }
+    if (has('gold')) e.gold = num(a.gold.tola) * k.gold;
+    if (has('silver')) e.silver = num(a.silver.tola) * k.silver;
     return e;
   }
   function deductNote() {
@@ -1637,8 +1651,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var v = f.n / f.d;
     if (e.land != null) {
       var lf = r.landShares && r.landShares[id] ? r.landShares[id] : f;
+      // Ja'fari: the wife's share is in the buildings and trees only, so a zero area is said in words.
+      if (!lf.n && f.n) out.push({ land: true, t: tr('زمین میں حصہ نہیں، صرف عمارت اور درختوں کی قیمت میں', 'No share in the land, only in the value of buildings and trees'), sub: tr('(فقہ جعفری)', "(Ja'fari fiqh)") });
+      else {
       var q = e.land * lf.n / lf.d;
       out.push({ land: true, t: landText(q, e.ft), sub: landTotal(q, e.ft) });
+      }
     }
     if (e.cash != null) out.push(rs(cash(r)[id]));
     if (e.build) out.push({ bld: true, t: byId(id) && byId(id).rel === 'wife' ? rs(e.build * v) : '' });
@@ -1919,7 +1937,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if (r.cashLeft) h += '<p class="hint">' + tr('رقم پورے روپوں میں ہے، اور برابر حصے والوں کو برابر رقم۔ کسر کی وجہ سے ' + rs(r.cashLeft) + ' بچ گئے جو کسی ایک کو دینے سے برابر حصے والوں میں فرق آ جاتا؛ وارث آپس کی رضامندی سے اسے بانٹ لیں۔ اصل حصہ کسر والے خانے میں ہے۔', 'Amounts are in whole rupees, and heirs with equal shares get equal amounts. ' + rs(r.cashLeft) + ' is left over from rounding, because giving it to one heir would make equal shares unequal; the heirs can settle it between them. The exact share is in the fraction column.') + '</p>';
       else if (r.cashFix) h += '<p class="hint">' + tr('رقم پورے روپوں میں ہے، اس طرح گول کی گئی کہ سب کا جوڑ پورے ترکے کے برابر رہے۔ اصل حصہ کسر والے خانے میں ہے۔', 'Amounts are in whole rupees, rounded so that they add up to the whole estate. The exact share is in the fraction column.') + '</p>';
     }
-    h += deductNote();
+    h += emptyNote() + deductNote();
     h += landWifeNote(r);
     return h;
   }
