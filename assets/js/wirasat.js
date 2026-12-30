@@ -610,20 +610,24 @@
 	/* ---------- entry point ---------- */
 
 	/**
-	 * persons: [{ id, rel, status: 'alive' | 'before' | 'after', parent }]
+	 * persons: [{ id, rel, status: 'alive' | 'before' | 'after' | 'divorced', parent }]
+	 * 'divorced' (a wife whose marriage ended before the death) is counted for nobody's share, like 'before'.
 	 * opt: { madhab, deceasedSex: 'm' | 'f', sec4: bool }
 	 * Returns { shares: { id: { f: {n,d}, why, ref, blocked, pass, parts: { fard, asaba, radd, dhawi } } }, notes, awl, awlFrom?,
  *   radd, unassigned, landShares?, base, fards? (fixed shares before 'awl), asabaGroup? (who took the rest) }
 	 */
 	function calculate(persons, opt) {
 		opt = opt || {};
-		var list = (persons || []).filter(function (p) { return p && REL[p.rel]; });
+		var list = (persons || []).filter(function (p) { return p && REL[p.rel]; }).map(function (p) {
+			if (p.status !== 'divorced') return p;
+			return { id: p.id, rel: p.rel, status: 'before', parent: p.parent, name: p.name, divorced: true };
+		});
 		PHASE = 'fard';
 		var r = opt.madhab === 'jafari' ? jafari(list, opt) : sunni(list, opt);
 		PHASE = 'fard';
 		list.forEach(function (p) {
 			var s = r.shares[p.id];
-			if (p.status === 'before' && s.why !== 'passed') { s.blocked = 'diedBefore'; s.f = ZERO; }
+			if (p.status === 'before' && s.why !== 'passed') { s.blocked = p.divorced ? 'divorced' : 'diedBefore'; s.f = ZERO; }
 			if (p.status === 'after' && !isZero(s.f)) s.after = true;
 			if (isZero(s.f) && !s.why && !s.blocked && s.why !== 'passed') s.blocked = notHeirReason(p, opt);
 		});

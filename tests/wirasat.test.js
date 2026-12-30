@@ -248,3 +248,14 @@ test("Ja'fari: a grandchild whose parent died first is excluded by the living ch
 	assert.equal(r.shares[p[2].id].blocked, 'descendant');
 	assert.equal(r.shares[p[3].id].blocked, 'parentAlive');
 });
+
+test('a divorced wife gets nothing and changes no share, in every madhab', () => {
+	const others = [{ id: 'm', rel: 'mother', status: 'alive' }, { id: 'w', rel: 'wife', status: 'alive' }, { id: 's', rel: 'son', status: 'alive' }];
+	for (const madhab of ['hanafi', 'shafii', 'maliki', 'hanbali', 'ahlehadith', 'jafari']) {
+		const opt = { madhab, deceasedSex: 'm' };
+		const a = W.calculate(others, opt), b = W.calculate([{ id: 'x', rel: 'wife', status: 'divorced' }].concat(others), opt);
+		for (const p of others) assert.deepEqual(b.shares[p.id].f, a.shares[p.id].f, madhab + ' ' + p.id);
+		assert.equal(b.shares.x.f.n, 0);
+		assert.equal(b.shares.x.blocked, 'divorced');
+	}
+});

@@ -244,3 +244,51 @@ test('the reason under a box without a share fits the family (Ja\'fari grandson;
 	assert.deepEqual(a.errors.concat(b.errors), []);
 	await b.ctx.close();
 });
+
+test('a divorced wife is chosen in the form, drawn without a share and kept in the share link', async () => {
+	const { ctx, f, errors } = await open('#w=' + enc({ a: { cash: { amount: '160000' } }, p: [['wife', 0, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, '']] }));
+	assert.equal(await f.$$eval('[data-status] option[value="divorced"]', (o) => o.length), 2, 'only wives have the choice');
+	assert.equal(await f.$('#divNote'), null);
+	await f.selectOption('[data-status="p1"]', 'divorced');
+	assert.match(await f.textContent('#divNote'), /عدت/);
+	assert.match(await f.textContent('#summary'), /بیویاں1 \(\+1 طلاق یافتہ\)/);
+	await f.click('#go');
+	const r = byName(await rows(f));
+	assert.equal(r['بیوی 1'], undefined);
+	assert.equal(r['بیوی 2'][1], '1/8');
+	assert.match(await f.textContent('#tree [data-node="p1"].via.leaf'), /مطلقہ، طلاق یافتہ.*حصہ نہیں بنتا/);
+	assert.equal(await f.$$eval('#wiP option[value="p1"]', (o) => o.length), 0);
+	const link = await f.inputValue('#shLink');
+	assert.deepEqual(dec(link).p.filter((p) => p[0] === 'wife').map((p) => p[1]), [3, 0]);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+	const o = await open('#w=' + link.split('#w=')[1]);
+	assert.match(await o.f.textContent('#tree'), /مطلقہ/);
+	await o.ctx.close();
+	// Alone, she is not an heir at all.
+	const n = await open('#w=' + enc({ p: [['wife', 3, -1, '']] }));
+	if (!await n.f.$('#result .err')) await n.f.click('#go');
+	assert.match(await n.f.textContent('#result'), /کوئی زندہ وارث نہیں/);
+	await n.ctx.close();
+});
+
+for (const lang of ['ur', 'en']) test('wives stand right, left, then outside, of the deceased (' + lang + ')', async () => {
+	for (let k = 1; k <= 4; k++) {
+		const ctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });
+		const page = await ctx.newPage();
+		const wives = Array.from({ length: k }, (_, i) => ['wife', i === 0 ? 3 : 0, -1, '']);
+		await page.goto(base + 'assets/wirasat/app.html' + (lang === 'en' ? '?lang=en' : '') + '#w=' + enc({ p: [['father', 0, -1, ''], ['mother', 0, -1, '']].concat(wives, [['son', 0, -1, ''], ['daughter', 0, -1, '']]) }));
+		await page.waitForSelector('#tree svg.links path', { state: 'attached' });
+		const x = await page.evaluate(() => {
+			const c = (id) => { const b = document.querySelector('#tree [data-node="' + id + '"] .shape').getBoundingClientRect(); return b.left + b.width / 2; };
+			return [...document.querySelectorAll('#tree .node.leaf')].filter((n) => /^p[3-6]$/.test(n.dataset.node)).map((n) => [n.dataset.node, c(n.dataset.node) - c('self')]).sort().map((a) => a[1]);
+		});
+		assert.equal(x.length, k);
+		assert.ok(x[0] > 0, 'first wife on the right');
+		if (k > 1) assert.ok(x[1] < 0, 'second on the left');
+		if (k > 2) assert.ok(x[2] > x[0], 'third outside the first');
+		if (k > 3) assert.ok(x[3] < x[1], 'fourth outside the second');
+		if (process.env.SHOTS) await (await page.$('.treebox')).screenshot({ path: process.env.SHOTS + '/' + lang + k + '.png' });
+		await ctx.close();
+	}
+});
