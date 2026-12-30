@@ -45,7 +45,7 @@ test('F1: a shared link is read once; a reload keeps the edits; "start my own ca
 	const { ctx, page, f, errors } = await open('#w=' + enc({ a: { cash: { amount: '160000' } }, p: [['father', 1, -1, ''], ['mother', 1, -1, ''], ['wife', 0, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, '']] }));
 	assert.equal(page.url().includes('#w='), false, 'the link leaves the address');
 	assert.equal(await f.isVisible('#origin'), true, 'shared-case note');
-	await f.click('[data-step^="r-daughter-"][data-d="1"]');
+	await f.click('[data-step="w-p3-daughter"][data-d="1"]');
 	assert.equal(await f.isVisible('#origin'), false, 'an edited case is the user\'s own');
 	await page.reload();
 	const f2 = await (await page.waitForSelector('iframe.myzt-wirasat-frame')).contentFrame();
@@ -295,7 +295,7 @@ for (const lang of ['ur', 'en']) test('wives stand right, left, then outside, of
 
 test('each wife\'s children are entered under her and drawn under her; the shares stay the same', async () => {
 	const { ctx, f, errors } = await open('#w=' + enc({ a: { cash: { amount: '160000' } }, p: [['father', 0, -1, ''], ['mother', 0, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, '']] }));
-	assert.equal(await f.$('.wk'), null, 'one living wife: nothing extra is asked');
+	assert.equal((await f.$$('.wk')).length, 1);
 	const before = byName(await rows(f));
 	await f.click('[data-step^="r-wife-"][data-d="1"]');
 	assert.equal((await f.$$('.wk')).length, 2);
@@ -304,6 +304,7 @@ test('each wife\'s children are entered under her and drawn under her; the share
 	assert.equal(await f.$$eval('.wk [data-name="p4"]', (e) => e.length), 1, 'moved under the first wife');
 	await f.click('[data-step="w-p5-son"][data-d="1"]');
 	await f.click('[data-step="w-p5-daughter"][data-d="1"]');
+	await f.click('#looseOn');
 	await f.click('[data-step^="r-daughter-"][data-d="1"]');
 	assert.match(await f.textContent('#summary'), /بیٹے2.*بیٹیاں2/);
 	await f.selectOption('[data-status="p6"]', 'before');
@@ -330,4 +331,51 @@ test('each wife\'s children are entered under her and drawn under her; the share
 	assert.match(await f.textContent('#summary'), /بیٹے2.*بیٹیاں2/);
 	assert.deepEqual(errors, []);
 	await ctx.close();
+});
+
+test('with a wife the children step goes away and nobody is lost; without one it comes back', async () => {
+	const { ctx, f, errors } = await open('#w=' + enc({ p: [['wife', 0, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, ''], ['daughter', 0, -1, '']] }));
+	const nos = () => f.$$eval('.form .sec', (x) => x.filter((e) => !e.hidden).map((e) => e.querySelector('.no').textContent).join(''));
+	assert.equal(await f.isVisible('#childrenSec'), false);
+	assert.equal(await nos(), '12345678');
+	assert.equal((await f.$$('#looseBox [data-name]')).length, 2, 'children typed before stay in the form');
+	await f.click('[data-allmum="p2"]');
+	assert.equal(await f.$('#looseBox'), null);
+	assert.equal((await f.$$('.wk [data-name]')).length, 2);
+	assert.match(await f.textContent('#summary'), /بیٹے1.*بیٹیاں1/);
+	await f.click('#looseOn');
+	await f.click('#looseBox [data-step^="r-son-"][data-d="1"]');
+	assert.match(await f.textContent('#summary'), /بیٹے2/);
+	await f.click('[data-step^="r-wife-"][data-d="-1"]');
+	await f.click('[data-step^="r-wife-"][data-d="-1"]');
+	assert.equal(await f.isVisible('#childrenSec'), true);
+	assert.equal(await nos(), '123456789');
+	assert.equal((await f.$$('#children [data-name]')).length, 3);
+	assert.deepEqual(errors, []);
+	await ctx.close();
+});
+
+test('brothers, sisters and others are asked only when they can matter, by madhab', async () => {
+	// [people, madhab, are the brothers and sisters asked?]
+	const F = (s) => ['father', s, -1, ''], M = (s) => ['mother', s, -1, ''], w = ['wife', 0, -1, ''], s = ['son', 0, -1, ''], d = ['daughter', 0, -1, ''];
+	const cases = [
+		[[F(1), M(1), w], 'hanafi', true],
+		[[F(1), M(1), w, s], 'hanafi', false],
+		[[F(1), M(1), w, d], 'hanafi', true],
+		[[F(1), M(1), w, d], 'jafari', false],
+		[[F(0), M(1), w], 'hanafi', false],
+		[[F(0), M(0), w], 'hanafi', true] // they get nothing, but two of them lower the mother's share
+	];
+	for (const [p, m, want] of cases) {
+		const { ctx, f, errors } = await open('#w=' + enc({ m, p }));
+		assert.equal(await f.$$eval('#others [data-step^="r-brother-"]', (e) => e.length > 0), want, m + ' ' + JSON.stringify(p));
+		assert.equal(await f.$eval('#moreBox', (e) => e.open), !p.some((x) => x === s || x === d), 'opens itself only for a spouse without children');
+		if (!want) {
+			await f.$eval('#moreBox', (e) => { e.open = true; });
+			await f.click('[data-anyway="1"]');
+			assert.equal((await f.$$('#others [data-step^="r-brother-"]')).length, 2, 'can still be entered for the tree');
+		}
+		assert.deepEqual(errors, []);
+		await ctx.close();
+	}
 });

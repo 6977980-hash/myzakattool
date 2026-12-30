@@ -82,6 +82,7 @@ input.in[aria-invalid="true"] { border-color: var(--warn); box-shadow: inset 0 0
 .p select.in { flex: 1 1 210px; width: auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 .kids.wk { background: var(--accent-soft); }
 .kids.wk .p { flex-basis: 100%; }
+.kids, .kids .p { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .kids { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: var(--warn-soft); border-radius: 8px; padding: 6px 10px; font-size: 13px; flex-basis: 100%; }
 .group { font-family: var(--display); font-size: 17px; color: var(--muted); padding-top: 6px; }
 details.more > summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
@@ -247,7 +248,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       <div id="spouse"></div>
     </section>
 
-    <section class="sec" aria-labelledby="h-c">
+    <section class="sec" aria-labelledby="h-c" id="childrenSec">
       <h2 id="h-c"><span class="no">6</span><span data-en="Children">اولاد</span></h2>
       <p class="hint" data-en="Choose the status of each son and daughter. For one who died before the deceased you will be asked about their children, because they may inherit: in some cases by fiqh, and in Pakistan under section 4 of the Muslim Family Laws Ordinance 1961.">ہر بیٹے اور بیٹی کا حال چنیں۔ جو <span class="mw">متوفی</span> سے پہلے فوت ہوا اس کی اولاد پوچھی جائے گی، کیونکہ وہ وارث ہو سکتی ہے: بعض صورتوں میں فقہ کے مطابق، اور پاکستان میں مسلم عائلی قوانین آرڈیننس 1961 کی دفعہ 4 کے تحت۔</p>
       <div id="children"></div>
@@ -256,7 +257,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     <section class="sec wide" aria-labelledby="h-o">
       <h2 id="h-o"><span class="no">7</span><span data-en="Other relatives">دیگر رشتہ دار</span></h2>
       <details class="more" id="moreBox">
-        <summary data-en="Grandparents, brothers and sisters, uncles and aunts: needed only when the heirs above are few">دادا دادی، نانا نانی، بہن بھائی، چچا، پھوپھی، ماموں، خالہ: صرف تب ضروری جب اوپر والے وارث کم ہوں</summary>
+        <summary data-en="Grandparents, brothers and sisters, uncles and aunts: only those who could inherit in this case are asked">دادا دادی، نانا نانی، بہن بھائی، چچا، پھوپھی، ماموں، خالہ: جن کا اس صورت میں حصہ بن سکتا ہے وہی پوچھے جاتے ہیں</summary>
         <div id="others"></div>
       </details>
     </section>
@@ -338,13 +339,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         { id: 'p1', rel: 'father', name: '', status: 'alive' },
         { id: 'p2', rel: 'mother', name: '', status: 'alive' },
         { id: 'p3', rel: 'wife', name: '', status: 'alive' },
-        { id: 'p4', rel: 'son', name: '', status: 'alive' },
-        { id: 'p5', rel: 'son', name: '', status: 'alive' },
-        { id: 'p6', rel: 'son', name: '', status: 'before' },
+        { id: 'p4', rel: 'son', name: '', status: 'alive', mum: 'p3' },
+        { id: 'p5', rel: 'son', name: '', status: 'alive', mum: 'p3' },
+        { id: 'p6', rel: 'son', name: '', status: 'before', mum: 'p3' },
         { id: 'p7', rel: 'grandson', name: '', status: 'alive', parent: 'p6' },
         { id: 'p8', rel: 'granddaughter', name: '', status: 'alive', parent: 'p6' },
-        { id: 'p9', rel: 'daughter', name: '', status: 'alive' },
-        { id: 'p10', rel: 'daughter', name: '', status: 'alive' }
+        { id: 'p9', rel: 'daughter', name: '', status: 'alive', mum: 'p3' },
+        { id: 'p10', rel: 'daughter', name: '', status: 'alive', mum: 'p3' }
       ],
       seq: 10
     };
@@ -398,8 +399,6 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   // A son's or daughter's mother (mum) is the id of one of the wives entered, used by the form and the shajra only:
   // the engine never sees it, because every child of the deceased inherits alike whichever wife is the mother.
   function mumKids(id, rel) { return st.people.filter(function (p) { return p.mum === id && (!rel || p.rel === rel); }); }
-  // Asked when it is not obvious: two or more wives, or the only wife is divorced or died before.
-  function asksMum(w) { return of('wife').length > 1 || gone(w) || mumKids(w.id).length > 0; }
   // "متوفی" for a man, "متوفیہ" for a woman, used in every step once the sex is chosen.
   function MW() { return tr(st.sex === 'f' ? 'متوفیہ' : 'متوفی', 'the deceased'); }
   function dname() { return st.name || MW(); }
@@ -464,7 +463,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     el.onclick = function (e) { var b = e.target.closest('[data-v]'); if (b) onPick(b.dataset.v); };
   }
   function renderTop() {
-    chips($('madhab'), MADHABS, function (v) { return st.madhab === v; }, function (v) { st.madhab = v; renderTop(); changed(); });
+    chips($('madhab'), MADHABS, function (v) { return st.madhab === v; }, function (v) { st.madhab = v; renderTop(); renderOthers(); changed(); });
     cards($('sex'), [['m', tr('مرد', 'Man'), tr('زندہ بیویوں کے بارے میں پوچھا جائے گا', 'You will be asked about living wives')], ['f', tr('عورت', 'Woman'), tr('زندہ شوہر کے بارے میں پوچھا جائے گا', 'You will be asked about a living husband')]], function (v) { return st.sex === v; }, function (v) {
       if (st.sex === v) return;
       st.sex = v;
@@ -528,13 +527,13 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   }
   // The children of this wife, entered right under her.
   function wifeKids(p) {
-    if (p.rel !== 'wife' || !asksMum(p)) return '';
+    if (p.rel !== 'wife') return '';
     return '<div class="kids wk"><span>' + esc(EN ? 'Children of ' + label(p) + ' and the deceased:' : label(p) + ' سے متوفی کی اولاد:') + '</span><span>' + KS + ' ' + stepper('w-' + p.id + '-son', mumKids(p.id, 'son').length) + '</span><span>' + KD + ' ' + stepper('w-' + p.id + '-daughter', mumKids(p.id, 'daughter').length) + '</span>' +
       mumKids(p.id, 'son').concat(mumKids(p.id, 'daughter')).map(personRow).join('') + '</div>';
   }
-  // A child entered in the children section can be moved under a wife.
+  // A child whose mother is not chosen can be moved under a wife.
   function mumSelect(p) {
-    var w = of('wife').filter(asksMum);
+    var w = of('wife');
     if ((p.rel !== 'son' && p.rel !== 'daughter') || p.mum || !w.length) return '';
     return '<select class="in" data-mum="' + p.id + '" aria-label="' + esc(label(p) + tr(' کی والدہ', ': mother')) + '"><option value="">' + tr('کس بیوی سے ہے؟ (نہیں چنا)', 'Which wife is the mother? (not chosen)') + '</option>' + w.map(function (x) { return '<option value="' + x.id + '">' + esc(tr('والدہ: ', 'Mother: ') + label(x)) + '</option>'; }).join('') + '</select>';
   }
@@ -542,8 +541,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     return '<span class="step"><button type="button" data-step="' + key + '" data-d="-1" aria-label="' + tr('کم کریں', 'Fewer') + '">−</button><output>' + n + '</output><button type="button" data-step="' + key + '" data-d="1" aria-label="' + tr('زیادہ کریں', 'More') + '">+</button></span>';
   }
   function countRow(rel, lab, max, sub) {
-    var all = of(rel), list = all.filter(function (p) { return !p.mum; }), under = all.length - list.length;
-    if (under) { sub = EN ? under + ' already entered under the wives above; add here only those whose mother is not listed' : under + ' اوپر بیویوں کے ساتھ درج ہیں؛ یہاں صرف وہ لکھیں جن کی والدہ اوپر نہیں چنی'; }
+    var list = of(rel).filter(function (p) { return !p.mum; });
     var h = '<div class="row"><div class="rh"><span class="lab">' + esc(lab) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + stepper('r-' + rel + '-' + max, list.length) + '</div>';
     if (list.length) h += '<div class="people">' + list.map(personRow).join('') + '</div>';
     return h + '</div>';
@@ -561,20 +559,69 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       }).join('') + '</div>';
     return h + '<div style="margin-top:10px">' + nameInput(p, w + tr(' کا نام (اختیاری)', "'s name (optional)")) + '</div>';
   }
+  // With a wife entered every child is asked under its mother; what is left is a child whose mother is not in the list
+  // (or was typed before the wives), kept in a small block so that nobody is lost.
+  var loose = false;
+  function looseKids() {
+    var n = of('son').concat(of('daughter')).filter(function (p) { return !p.mum; }).length;
+    if (!n && !loose) return '<p class="loose"><button type="button" class="lnk" id="looseOn">' + tr('ایسی اولاد بھی ہے جس کی والدہ اوپر درج نہیں', 'There is also a child whose mother is not listed above') + '</button></p>';
+    return '<div id="looseBox"><div class="group">' + tr('اولاد جس کی والدہ نہیں چنی', 'Children whose mother is not chosen') + '</div>' +
+      (n ? '<div class="chips">' + of('wife').map(function (w) { return '<button type="button" class="chip" data-allmum="' + w.id + '">' + esc(EN ? 'All are children of ' + label(w) : 'یہ سب ' + label(w) + ' کی اولاد ہیں') + '</button>'; }).join('') + '</div>' : '') +
+      countRow('son', KS, 12) + countRow('daughter', KD, 12) + '</div>';
+  }
+  // Can anyone of this group matter for the family as entered? Asked from the engine itself: one, two or four more of a
+  // relation are added, and the group matters if one of them gets a share or another heir's share changes (two brothers
+  // who get nothing can still lower the mother's share). Both the madhab and the section 4 result are looked at.
+  var showAnyway = {};
+  function groupMatters(rels) {
+    if (rels.some(function (x) { return of(x[0]).length; })) return true;
+    var P = persons0(), own = P.map(function (p) { return p.id; });
+    return (st.madhab === 'jafari' ? [false] : [false, true]).some(function (sec4) {
+      var opt = { madhab: st.madhab, deceasedSex: st.sex, sec4: sec4 }, base = W.calculate(P, opt);
+      return rels.some(function (x) {
+        return [1, 2, 4].some(function (n) {
+          if (n > x[2]) return false;
+          var add = []; for (var i = 0; i < n; i++) add.push({ id: 'probe' + i, rel: x[0], status: 'alive' });
+          var res = W.calculate(P.concat(add), opt).shares;
+          return add.some(function (q) { return res[q.id].f.n > 0; }) || own.some(function (id) { var a = base.shares[id].f, b = res[id].f; return a.n * b.d !== b.n * a.d; });
+        });
+      });
+    });
+  }
+  function renderOthers() {
+    var h = '', groups = [], any = false;
+    OTHERS.forEach(function (r) { if (r[0] === 'g') groups.push({ t: r[1], rels: [] }); else groups[groups.length - 1].rels.push(r); });
+    groups.forEach(function (g, i) {
+      if (g.rels.some(function (r) { return of(r[0]).length; })) any = true;
+      h += '<div class="group">' + g.t + '</div>';
+      if (!showAnyway[i] && !groupMatters(g.rels)) {
+        h += '<p class="hint" data-hidden="' + i + '">' + tr('اس خاندان میں ان کا حصہ نہیں بنتا، اس لیے پوچھنے کی ضرورت نہیں۔', 'They get no share in this family, so there is no need to enter them.') + ' <button type="button" class="lnk" data-anyway="' + i + '">' + tr('پھر بھی شجرے میں دکھانے کے لیے لکھیں', 'Enter them anyway, to show in the tree') + '</button></p>';
+        return;
+      }
+      g.rels.forEach(function (r) { h += countRow(r[0], r[1], r[2], r[3]); });
+    });
+    $('others').innerHTML = h;
+    // A husband or wife but no children: the brothers, sisters and others are the next question, so the box opens itself.
+    var next = (of('wife').length || of('husband').length) && !of('son').length && !of('daughter').length;
+    if (any || (next && !autoOpen)) $('moreBox').open = true;
+    else if (!next && autoOpen) $('moreBox').open = false;
+    autoOpen = !!next;
+  }
+  var autoOpen = false;
   function renderPeople() {
     $('father').innerHTML = parentBox('father');
     $('mother').innerHTML = parentBox('mother');
     $('spouse').innerHTML = st.sex === 'f' ? countRow('husband', tr('شوہر', 'Husband'), 1, tr('زندہ ہوں یا متوفیہ کے بعد فوت ہوئے ہوں', 'Alive, or died after the deceased')) : countRow('wife', tr('بیویاں', 'Wives'), 4, tr('پہلے فوت ہونے والی یا طلاق یافتہ بیوی بھی شامل کر سکتے ہیں: اس کا حال چنیں، وہ شجرے میں نظر آئے گی مگر حصہ نہیں ملے گا', 'A wife who died before or was divorced can be added too: choose her status; she is shown in the family tree but gets no share')) +
       (of('wife').some(function (p) { return p.status === 'divorced'; }) ? '<p class="hint note-box" id="divNote">' + tr('"مطلقہ" تب چنیں جب وفات سے پہلے نکاح ختم ہو چکا ہو (رجعی طلاق کی عدت پوری ہو چکی تھی، یا طلاق بائن یا خلع تھا)۔ رجعی طلاق کی عدت کے دوران شوہر فوت ہوا ہو تو وہ وارث ہے: "زندہ" (یا "بعد فوت") چنیں۔ مرضِ وفات میں طلاق دی گئی ہو تو مفتی صاحب سے پوچھیں، اس میں مسالک کا اختلاف ہے۔', 'Choose "Divorced" only if the marriage had ended before the death (the iddah of a revocable divorce was over, or it was an irrevocable divorce or khula). If the husband died during the iddah of a revocable divorce she is an heir: choose "Alive" (or "Died after"). For a divorce given in the final illness ask a mufti; the schools differ.') + '</p>' : '');
-    $('children').innerHTML = countRow('son', tr('بیٹے', 'Sons'), 12, tr('عصبہ کے طور پر حصہ لیتے ہیں', 'Take the rest as residuary heirs (asaba)')) + countRow('daughter', tr('بیٹیاں', 'Daughters'), 12, tr('شرعی حصہ یا بیٹے کے ساتھ عصبہ', 'A fixed share, or residuary with a son'));
-    var h = '', any = false;
-    OTHERS.forEach(function (r) {
-      if (r[0] === 'g') { h += '<div class="group">' + r[1] + '</div>'; return; }
-      if (of(r[0]).length) any = true;
-      h += countRow(r[0], r[1], r[2], r[3]);
-    });
-    $('others').innerHTML = h;
-    if (any) $('moreBox').open = true;
+    var mothers = of('wife').length > 0;
+    if (mothers) $('spouse').innerHTML += looseKids(); else loose = false;
+    $('spouseTitle').textContent = st.sex === 'f' ? tr('شوہر', 'Husband') : mothers ? tr('بیویاں اور اولاد', 'Wives and children') : tr('بیویاں', 'Wives');
+    $('childrenSec').hidden = mothers;
+    $('spouse').closest('.sec').classList.toggle('wide', mothers);
+    // The steps keep a run of numbers when the children step is not there.
+    [].filter.call(document.querySelectorAll('.form .sec'), function (x) { return !x.hidden; }).forEach(function (x, i) { x.querySelector('.no').textContent = i + 1; });
+    $('children').innerHTML = mothers ? '' : countRow('son', tr('بیٹے', 'Sons'), 12, tr('عصبہ کے طور پر حصہ لیتے ہیں', 'Take the rest as residuary heirs (asaba)')) + countRow('daughter', tr('بیٹیاں', 'Daughters'), 12, tr('شرعی حصہ یا بیٹے کے ساتھ عصبہ', 'A fixed share, or residuary with a son'));
+    renderOthers();
   }
   var form = document.querySelector('.form');
   form.addEventListener('click', function (e) {
@@ -584,6 +631,15 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       p.status = c.dataset.v;
       renderPeople(); changed();
       var again = document.querySelector('[data-parent="' + p.id + '"] [data-v="' + p.status + '"]'); if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    var lk = e.target.closest('#looseOn, [data-allmum], [data-anyway]');
+    if (lk) {
+      if (lk.dataset.anyway) { showAnyway[lk.dataset.anyway] = true; renderOthers(); return; }
+      if (lk.id === 'looseOn') { loose = true; renderPeople(); var ls = document.querySelector('#looseBox button'); if (ls) ls.focus({ preventScroll: true }); return; }
+      of('son').concat(of('daughter')).forEach(function (q) { if (!q.mum) q.mum = lk.dataset.allmum; });
+      loose = false;
+      renderPeople(); changed();
       return;
     }
     var b = e.target.closest('[data-step]');
@@ -1724,6 +1780,12 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       if (!p.status.father) p.notes.push(tr('والد کا ذکر نہیں: پہلے فوت مان لیا؛ زندہ ہوں تو فارم میں بدل لیں', 'Father not mentioned: taken to have died before; change it in the form if he is alive'));
       if (!p.status.mother) p.notes.push(tr('والدہ کا ذکر نہیں: پہلے فوت مان لیا؛ زندہ ہوں تو فارم میں بدل لیں', 'Mother not mentioned: taken to have died before; change it in the form if she is alive'));
       if (!p.sex) p.notes.push(tr('یہ واضح نہیں کہ فوت ہونے والا مرد ہے یا عورت: مرد مان لیا', 'Not clear whether the deceased was a man or a woman: a man was assumed'));
+      // One wife in the question: the children are entered under her, and the note says so.
+      var ws = s.people.filter(function (q) { return q.rel === 'wife'; }), cs = s.people.filter(function (q) { return (q.rel === 'son' || q.rel === 'daughter') && !q.parent; });
+      if (ws.length === 1 && cs.length) {
+        cs.forEach(function (q) { q.mum = ws[0].id; });
+        p.notes.push(tr('اولاد اسی بیوی کی مان لی گئی (حصوں پر اثر نہیں پڑتا)؛ کوئی بچہ دوسری بیوی سے ہو تو فارم میں درست کر لیں', 'The children were taken as this wife\'s (it does not change any share); correct it in the form if a child is from another wife'));
+      }
       s.seq = seq; s.shown = false; s.askText = p.text;
       return s;
     }
