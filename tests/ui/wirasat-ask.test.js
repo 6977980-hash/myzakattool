@@ -23,6 +23,9 @@ const CASES =
 	{ name: 'Walid aur walida pehle fout (dono)', text: 'ek aadmi fout hua. ek beti, ek baap shareek bhai. walid aur walida pehle fout', expect: { 'بیٹی': '1/2', 'باپ شریک بھائی': '1/2' } },
 	{ name: 'Father and mother died before (English)', text: 'A man died. Heirs: one daughter, one paternal half-brother. Father and mother died before.', expect: { 'بیٹی': '1/2', 'باپ شریک بھائی': '1/2' } },
 	{ name: 'Shafi\'i maslak + dada aur bhai', text: 'ek mard fout hua, shafi maslak. dada zinda, do sagay bhai, walid pehle fout ho gaye', expect: { 'دادا': '1/3', 'سگا بھائی 1': '1/3' } },
+	{ name: 'Talaq yafta biwi aur zinda biwi', text: 'ek aadmi fout hua, ek biwi zinda, ek mutalqa biwi, ek beta. walidain pehle fout', expect: { 'بیوی 1': '1/8', 'بیوی 2': undefined, 'بیٹا': '7/8' } },
+	{ name: 'Biwi jis ko talaq ho chuki (Urdu)', text: 'ایک آدمی فوت ہوا، بیوی جس کو طلاق ہو چکی، دوسری بیوی زندہ، ایک بیٹا، والدین پہلے فوت', expect: { 'بیوی 1': undefined, 'بیوی 2': '1/8', 'بیٹا': '7/8' } },
+	{ name: 'Divorced wife only (English)', text: 'A man died. Heirs: divorced wife, one son. Father and mother died before.', expect: { 'بیوی': undefined, 'بیٹا': '1' } },
 ];
 
 let server, base, browser, page, f;

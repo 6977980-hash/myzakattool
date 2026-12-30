@@ -905,20 +905,24 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 	/* ---------- entry point ---------- */
 
 	/**
-	 * persons: [{ id, rel, status: 'alive' | 'before' | 'after', parent }]
+	 * persons: [{ id, rel, status: 'alive' | 'before' | 'after' | 'divorced', parent }]
+	 * 'divorced' (a wife whose marriage ended before the death) is counted for nobody's share, like 'before'.
 	 * opt: { madhab, deceasedSex: 'm' | 'f', sec4: bool }
 	 * Returns { shares: { id: { f: {n,d}, why, ref, blocked, pass, parts: { fard, asaba, radd, dhawi } } }, notes, awl, awlFrom?,
  *   radd, unassigned, landShares?, base, fards? (fixed shares before 'awl), asabaGroup? (who took the rest) }
 	 */
 	function calculate(persons, opt) {
 		opt = opt || {};
-		var list = (persons || []).filter(function (p) { return p && REL[p.rel]; });
+		var list = (persons || []).filter(function (p) { return p && REL[p.rel]; }).map(function (p) {
+			if (p.status !== 'divorced') return p;
+			return { id: p.id, rel: p.rel, status: 'before', parent: p.parent, name: p.name, divorced: true };
+		});
 		PHASE = 'fard';
 		var r = opt.madhab === 'jafari' ? jafari(list, opt) : sunni(list, opt);
 		PHASE = 'fard';
 		list.forEach(function (p) {
 			var s = r.shares[p.id];
-			if (p.status === 'before' && s.why !== 'passed') { s.blocked = 'diedBefore'; s.f = ZERO; }
+			if (p.status === 'before' && s.why !== 'passed') { s.blocked = p.divorced ? 'divorced' : 'diedBefore'; s.f = ZERO; }
 			if (p.status === 'after' && !isZero(s.f)) s.after = true;
 			if (isZero(s.f) && !s.why && !s.blocked && s.why !== 'passed') s.blocked = notHeirReason(p, opt);
 		});
@@ -1122,6 +1126,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function MW() { return tr(st.sex === 'f' ? 'متوفیہ' : 'متوفی', 'the deceased'); }
   function dname() { return st.name || MW(); }
   function statusText(s) {
+    if (s === 'divorced') return tr('مطلقہ (طلاق یافتہ)', 'Divorced before the death');
     if (EN) return s === 'before' ? 'Died before ' + dname() : s === 'after' ? 'Died after ' + dname() : 'Alive';
     return s === 'before' ? dname() + ' کی وفات سے پہلے فوت' : s === 'after' ? dname() + ' کی وفات کے بعد فوت' : 'زندہ';
   }
@@ -1134,6 +1139,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     if (par && par.rel === 'daughter') return p.rel === 'grandson' ? 'نواسا' : p.rel === 'granddaughter' ? 'نواسی' : SHORT[p.rel];
     return SHORT[p.rel];
   }
+  // Not an heir by status: died before the deceased, or a wife whose marriage had ended by divorce.
+  function gone(p) { return p.status === 'before' || p.status === 'divorced'; }
   function label(p) {
     if (p.name) return p.name;
     var same = st.people.filter(function (q) { return q.rel === p.rel && q.parent === p.parent; });
@@ -1227,7 +1234,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 
   function nameInput(p, ph) { return '<input class="in" maxlength="40" data-name="' + p.id + '" value="' + esc(p.name) + '" placeholder="' + esc(ph || tr('نام (اختیاری)', 'Name (optional)')) + '" aria-label="' + esc(label(p) + tr(' کا نام', "'s name")) + '">'; }
   function statusSelect(p) {
-    return '<select class="in" data-status="' + p.id + '" aria-label="' + esc(label(p) + tr(' کا حال', ': status')) + '">' + ['alive', 'before', 'after'].map(function (s) { return '<option value="' + s + '"' + (p.status === s ? ' selected' : '') + '>' + esc(statusText(s)) + '</option>'; }).join('') + '</select>';
+    return '<select class="in" data-status="' + p.id + '" aria-label="' + esc(label(p) + tr(' کا حال', ': status')) + '">' + ['alive', 'before', 'after'].concat(p.rel === 'wife' ? ['divorced'] : []).map(function (s) { return '<option value="' + s + '"' + (p.status === s ? ' selected' : '') + '>' + esc(statusText(s)) + '</option>'; }).join('') + '</select>';
   }
   function kidsBlock(p) {
     var kids = KIDS[p.rel];
@@ -1266,7 +1273,8 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
   function renderPeople() {
     $('father').innerHTML = parentBox('father');
     $('mother').innerHTML = parentBox('mother');
-    $('spouse').innerHTML = st.sex === 'f' ? countRow('husband', tr('شوہر', 'Husband'), 1, tr('زندہ ہوں یا متوفیہ کے بعد فوت ہوئے ہوں', 'Alive, or died after the deceased')) : countRow('wife', tr('بیویاں', 'Wives'), 4, tr('نکاح میں تھیں (وفات سے پہلے طلاق یا فوت ہونے والی شامل نہ کریں)', 'Married at the death (leave out any divorced or who died before)'));
+    $('spouse').innerHTML = st.sex === 'f' ? countRow('husband', tr('شوہر', 'Husband'), 1, tr('زندہ ہوں یا متوفیہ کے بعد فوت ہوئے ہوں', 'Alive, or died after the deceased')) : countRow('wife', tr('بیویاں', 'Wives'), 4, tr('پہلے فوت ہونے والی یا طلاق یافتہ بیوی بھی شامل کر سکتے ہیں: اس کا حال چنیں، وہ شجرے میں نظر آئے گی مگر حصہ نہیں ملے گا', 'A wife who died before or was divorced can be added too: choose her status; she is shown in the family tree but gets no share')) +
+      (of('wife').some(function (p) { return p.status === 'divorced'; }) ? '<p class="hint note-box" id="divNote">' + tr('"مطلقہ" تب چنیں جب وفات سے پہلے نکاح ختم ہو چکا ہو (رجعی طلاق کی عدت پوری ہو چکی تھی، یا طلاق بائن یا خلع تھا)۔ رجعی طلاق کی عدت کے دوران شوہر فوت ہوا ہو تو وہ وارث ہے: "زندہ" (یا "بعد فوت") چنیں۔ مرضِ وفات میں طلاق دی گئی ہو تو مفتی صاحب سے پوچھیں، اس میں مسالک کا اختلاف ہے۔', 'Choose "Divorced" only if the marriage had ended before the death (the iddah of a revocable divorce was over, or it was an irrevocable divorce or khula). If the husband died during the iddah of a revocable divorce she is an heir: choose "Alive" (or "Died after"). For a divorce given in the final illness ask a mufti; the schools differ.') + '</p>' : '');
     $('children').innerHTML = countRow('son', tr('بیٹے', 'Sons'), 12, tr('عصبہ کے طور پر حصہ لیتے ہیں', 'Take the rest as residuary heirs (asaba)')) + countRow('daughter', tr('بیٹیاں', 'Daughters'), 12, tr('شرعی حصہ یا بیٹے کے ساتھ عصبہ', 'A fixed share, or residuary with a son'));
     var h = '', any = false;
     OTHERS.forEach(function (r) {
@@ -1322,8 +1330,9 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 
   /* ---------- summary (their step 9, on the same page) ---------- */
   function cnt(rel) {
-    var l = of(rel), a = l.filter(function (p) { return p.status !== 'before'; }).length, b = l.length - a;
-    return l.length ? a + (b ? ' (+' + b + tr(' پہلے فوت)', ' died before)') : '') : '0';
+    var l = of(rel), a = l.filter(function (p) { return !gone(p); }).length, d = l.filter(function (p) { return p.status === 'divorced'; }).length, b = l.length - a - d;
+    var x = [b ? '+' + b + tr(' پہلے فوت', ' died before') : '', d ? '+' + d + tr(' طلاق یافتہ', ' divorced') : ''].filter(Boolean);
+    return l.length ? a + (x.length ? ' (' + x.join(SEP) + ')' : '') : '0';
   }
   function assetLine() {
     var a = st.assets, out = [];
@@ -1461,7 +1470,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var el = $('result');
     $('resultSec').hidden = false;
     el.classList.remove('stale'); stale = false;
-    var heirs = st.people.filter(function (p) { return p.status !== 'before' || kidsOf(p.id).length; });
+    var heirs = st.people.filter(function (p) { return !gone(p) || kidsOf(p.id).length; });
     if (!heirs.length) { el.innerHTML = '<p class="err">' + tr('کوئی زندہ وارث نہیں چنا۔ اوپر کم از کم ایک وارث زندہ یا "بعد میں فوت" چنیں۔', 'No living heir is selected. Mark at least one heir above as alive or "died after".') + '</p>'; cur = null; return; }
     var fiqh = run(false), law = run(true);
     if (fiqh.errs) { el.innerHTML = '<p class="err">' + esc(fiqh.errs.map(function (e) { return e.code; }).join(SEP)) + '</p>'; cur = null; return; }
@@ -1662,7 +1671,10 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     if (top.length) h += row((sp2.m ? stepNode('m') : '') + nodes(top) + (sp2.f ? stepNode('f') : ''));
     // Side by side, so no family's lines cross another's: the father's brothers and sisters on the father's side (right),
     // then the deceased with spouse, children and grandchildren, then brothers and sisters, then the mother's side (left).
-    var own = row(selfNode() + nodes(sp)) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
+    // Wives by turns: the first on the right of the deceased, the second on the left, the third and fourth outside them.
+    // A row starts on the right in Urdu and on the left in English.
+    var right = sp.filter(function (p, i) { return p.rel === 'wife' && i % 2 === 0; }), left = sp.filter(function (p) { return right.indexOf(p) < 0; });
+    var own = row(EN ? nodes(left.reverse()) + selfNode() + nodes(right) : nodes(right.reverse()) + selfNode() + nodes(left)) + (ch.length ? row(nodes(ch)) : '') + (low.length ? row(nodes(low)) : '');
     var blk = function (a, b) { return a.length ? '<div class="blk">' + row(nodes(a)) + (b && b.length ? row(nodes(b)) : '') + '</div>' : ''; };
     if (sibs.length || psibs.length || msibs.length || pat.length || mat.length) h += '<div class="trow split">' + blk(pat, patLow) + blk(psibs, psibLow) + '<div class="blk">' + own + '</div>' + blk(sibs, sibLow) + blk(msibs, msibLow) + blk(mat) + '</div>';
     else h += own;
@@ -1721,15 +1733,11 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         else paths.push('<path d="M' + me.x + ' ' + me.bot + ' V' + y + ' H' + K.x + ' V' + K.top + '"></path>');
       }
       else if (p.rel === 'wife' || p.rel === 'husband') {
-        // One spouse: a double line beside the deceased. Several wives: a double line over the row with a drop to each,
-        // so no wife's line runs behind another wife's box.
-        if (spouses.length === 1) { dbl('M' + Math.min(self.r, me.r) + ' ' + self.mid + ' H' + Math.max(self.l, me.l)); return; }
-        var yb = lo(self), sx = self.l + 16;
-        if (me === spouses[0] || me.x === spouses[0].x) {
-          var far = spouses.reduce(function (a, b) { return Math.abs(b.x - sx) > Math.abs(a.x - sx) ? b : a; });
-          dbl('M' + sx + ' ' + self.top + ' V' + yb + ' H' + far.x);
-        }
-        dbl('M' + me.x + ' ' + yb + ' V' + me.top);
+        // The spouse next to the deceased: a double line between the two boxes. A third or fourth wife stands outside the
+        // first two: her line leaves the deceased's top, runs over the inner wife's box and drops to hers.
+        var onRight = me.x > self.x, inner = !spouses.some(function (q) { return (q.x > self.x) === onRight && Math.abs(q.x - self.x) < Math.abs(me.x - self.x); });
+        if (inner) dbl('M' + Math.min(self.r, me.r) + ' ' + self.mid + ' H' + Math.max(self.l, me.l));
+        else dbl('M' + (onRight ? self.r - 16 : self.l + 16) + ' ' + self.top + ' V' + lo(self) + ' H' + me.x + ' V' + me.top);
       } else if (HALF[p.rel] && pt(HALF[p.rel][1]) && of(HALF[p.rel][0])[0] && pt(of(HALF[p.rel][0])[0].id)) {
         var HA = pt(of(HALF[p.rel][0])[0].id), HB = pt(HALF[p.rel][1]), hx = (Math.min(HA.r, HB.r) + Math.max(HA.l, HB.l)) / 2;
         paths.push('<path d="M' + hx + ' ' + HA.mid + ' V' + lo(me) + ' H' + me.x + ' V' + me.top + '"></path>');
@@ -1880,13 +1888,15 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
         (sis ? ' بھانجا بھانجی ذوی الارحام ہیں، جو حصہ داروں یا عصبہ کی موجودگی میں وارث نہیں۔' : (s && s.blocked === 'higherAsaba' ? ' بھتیجے سے قریبی عصبہ موجود ہے۔' : ''));
     }
     if (p.status === 'before' && kidsOf(p.id).some(function (k) { return heir(r, k); })) return statusText('before') + tr('؛ ان کا حصہ ان کی اولاد کو گیا', '; their share went to their children');
+    if (p.status === 'divorced') return short ? tr('وفات سے پہلے نکاح ختم ہو چکا تھا، اس لیے وارث نہیں', 'The marriage had ended before the death, so not an heir')
+      : tr('مطلقہ (طلاق یافتہ): وفات سے پہلے نکاح ختم ہو چکا تھا، اس لیے وارث نہیں؛ صرف شجرے میں دکھائی گئی ہیں۔ رجعی طلاق کی عدت باقی تھی تو وہ وارث ہیں: فارم میں "زندہ" چنیں۔ مرضِ وفات کی طلاق ہو تو مفتی صاحب سے پوچھیں۔', 'Divorced: the marriage had ended before the death, so she is not an heir and is shown in the tree only. If the iddah of a revocable divorce was still running she is an heir: choose "Alive" in the form. For a divorce in the final illness, ask a mufti.');
     if (p.status === 'before') return statusText('before') + tr('، اس لیے وارث نہیں', ', so not an heir');
     // Section 4 counts a son who died first through his children, so the excluder is those children, not a living son.
     if (s && s.blocked === 'son' && cur && cur.view === 'law' && !of('son').some(function (q) { return q.status !== 'before'; })) return tr('پہلے فوت بیٹے کی اولاد کی وجہ سے محروم (دفعہ 4)', 'Excluded by the children of the son who died first (section 4)');
     return (s && s.blocked ? U['b_' + s.blocked] : '') || tr('قریبی وارثوں کی موجودگی میں وارث نہیں', 'Not an heir while closer heirs exist');
   }
   // Status written in every box of the shajra, as the user entered it.
-  var ST = EN ? { alive: 'alive', before: 'died before', after: 'died after' } : { alive: 'زندہ', before: 'پہلے فوت شدہ', after: 'بعد میں فوت شدہ' };
+  var ST = EN ? { alive: 'alive', before: 'died before', after: 'died after', divorced: 'divorced' } : { alive: 'زندہ', before: 'پہلے فوت شدہ', after: 'بعد میں فوت شدہ', divorced: 'مطلقہ، طلاق یافتہ' };
   var SIBS = ['brother', 'sister', 'pbrother', 'psister', 'mbrother', 'msister'];
   function noShare(r) {
     var list = st.people.filter(function (p) { return !heir(r, p); }), sn = stepNote();
@@ -1908,7 +1918,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     return '<details class="tool" open><summary>' + tr('حساب کی کاپی (مفتی صاحب کی تصدیق کے لیے)', 'Worked sheet (for a mufti to check)') + '</summary>' + sheet(r) + '</details>' +
       '<details class="tool"><summary>' + tr('چھ مسلک ساتھ ساتھ', 'Six madhabs side by side') + '</summary><div id="six"></div></details>' +
       '<details class="tool"><summary>' + tr('اگر یہ ہوتا تو؟', 'What if?') + '</summary><p class="hint">' + tr('کسی رشتہ دار کا حال بدل کر دیکھیں کہ حصے کیسے بدلتے ہیں۔ اوپر کا فارم اور نتیجہ نہیں بدلتا۔', "Change one relative's status to see how the shares change. The form and the result above stay as they are.") + '</p>' +
-      '<div class="wi"><label class="f">' + tr('رشتہ دار', 'Relative') + '<select class="in" id="wiP">' + st.people.map(function (p) { return '<option value="' + p.id + '">' + esc(label(p)) + ' (' + esc(ST[p.status || 'alive']) + ')</option>'; }).join('') + '</select></label>' +
+      '<div class="wi"><label class="f">' + tr('رشتہ دار', 'Relative') + '<select class="in" id="wiP">' + st.people.filter(function (p) { return p.status !== 'divorced'; }).map(function (p) { return '<option value="' + p.id + '">' + esc(label(p)) + ' (' + esc(ST[p.status || 'alive']) + ')</option>'; }).join('') + '</select></label>' +
       '<label class="f">' + tr('اگر', 'If they') + '<select class="in" id="wiA"><option value="alive">' + tr('زندہ ہوتے', 'had been alive') + '</option><option value="before">' + esc(tr(MW() + ' سے پہلے فوت ہو چکے ہوتے', 'had died before the deceased')) + '</option><option value="none">' + tr('موجود ہی نہ ہوتے', 'had not existed') + '</option></select></label></div><div id="wiOut"></div></details>' +
       '<details class="tool"><summary>' + tr('شیئر کریں اور مفتی صاحب سے پوچھیں', 'Share and ask a mufti') + '</summary><p class="hint">' + tr('لنک میں یہی خاندان اور ترکہ ہے (نام بھی، اگر لکھے ہیں)؛ جسے بھیجیں وہ اسی صفحے پر یہی حساب دیکھ سکے گا۔ لنک کسی سرور پر محفوظ نہیں ہوتا۔', 'The link holds this family and estate (names too, if you typed them); whoever you send it to sees the same calculation on this page. The link is not stored on any server.') + '</p>' +
       '<div class="actions"><button type="button" class="go ghost" id="shCopy">' + tr('لنک کاپی کریں', 'Copy link') + '</button><a class="go ghost" id="shWa" target="_blank" rel="noopener">' + tr('واٹس ایپ پر بھیجیں', 'Send on WhatsApp') + '</a><button type="button" class="go ghost" id="istGo">' + tr('استفتاء کا مسودہ بنائیں', 'Draft a question for a mufti') + '</button></div>' +
@@ -1979,7 +1989,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     $('wiOut').innerHTML = rows ? '<div class="tbl"><table><thead><tr><th>' + tr('رشتہ دار', 'Relative') + '</th><th>' + tr('ابھی', 'Now') + '</th><th>' + tr('تب', 'Then') + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (r2.unassigned && r2.unassigned.n ? '<p class="hint">' + (EN ? 'Then ' + frac(r2.unassigned) + ' of the estate would have no heir in this list.' : 'تب ' + frac(r2.unassigned) + ' حصے کا اس فہرست میں کوئی وارث نہ ہوتا۔') + '</p>' : '') : '<p class="hint">' + tr('اس سے کسی کا حصہ نہیں بدلتا۔', "This does not change anyone's share.") + '</p>';
   }
   // Share link: the family packed into the page address after #w=, read back when the page opens. Nothing is stored anywhere.
-  var STC = ['alive', 'before', 'after'];
+  var STC = ['alive', 'before', 'after', 'divorced']; // only add at the end: old links hold the number
   function pack() {
     var a = {};
     Object.keys(st.assets).forEach(function (k) { if (st.assets[k].on) { a[k] = {}; Object.keys(st.assets[k]).forEach(function (x) { if (x !== 'on' && st.assets[k][x]) a[k][x] = st.assets[k][x]; }); } });
@@ -2001,7 +2011,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       for (var i = 0; i < o.p.length; i++) {
         var q = o.p[i], par = q[2];
         if (!Array.isArray(q) || !SHORT[q[0]] || !(par < i)) return null;
-        s2.people.push({ id: 'p' + (i + 1), rel: q[0], status: STC[q[1]] || 'alive', name: String(q[3] || '').slice(0, 40) });
+        s2.people.push({ id: 'p' + (i + 1), rel: q[0], status: STC[q[1]] === 'divorced' && q[0] !== 'wife' ? 'alive' : STC[q[1]] || 'alive', name: String(q[3] || '').slice(0, 40) });
         if (par >= 0) s2.people[i].parent = 'p' + (par + 1);
       }
       if (W.validate(s2.people, s2.sex).length) return null;
@@ -2073,7 +2083,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     var date = d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
     var basis = cur.view === 'law' ? tr('پاکستانی قانون (عائلی قوانین 1961، دفعہ 4) اور ', 'Pakistani law (Muslim Family Laws Ordinance 1961, section 4) and ') + fiqhName() : fiqhName();
     var assets = assetLine().map(function (a) { return '<div><span class="hint">' + esc(a[0]) + '</span><br><b>' + esc(a[1]) + '</b></div>'; }).join('');
-    var heirsLine = st.people.filter(function (p) { return p.status !== 'before' || kidsOf(p.id).length; }).map(function (p) { return esc(label(p)) + (p.status === 'before' ? tr(' (پہلے فوت)', ' (died before)') : p.status === 'after' ? tr(' (بعد میں فوت)', ' (died after)') : ''); }).join(SEP);
+    var heirsLine = st.people.filter(function (p) { return !gone(p) || kidsOf(p.id).length; }).map(function (p) { return esc(label(p)) + (p.status === 'before' ? tr(' (پہلے فوت)', ' (died before)') : p.status === 'after' ? tr(' (بعد میں فوت)', ' (died after)') : ''); }).join(SEP);
     $('report1').innerHTML = '<div id="rp1">' + tree(r, 'rtree') + '</div>';
     return '<div id="rp2"><div class="rhd"><div><h1>' + tr('وراثت کی رپورٹ', 'Inheritance report') + '</h1><div class="hint">' + esc(EN ? 'Estate of ' + dname() : dname() + ' کی وراثت') + ' · ' + esc(basis) + '</div></div><div class="hint" style="text-align:end">' + tr('رپورٹ کی تاریخ', 'Report date') + '<br><b style="color:#111">' + date + '</b></div></div>' +
       '<div class="box" style="display:flex;gap:40px;flex-wrap:wrap">' + (assets || '<div class="hint">' + tr('ترکہ درج نہیں کیا، صرف حصے', 'Estate not entered, shares only') + '</div>') + '</div>' +
@@ -2154,6 +2164,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       ['brother', '(?:حقیقی |سگے |سگا |سگی )?(?:بھائیوں|بھائی)|(?:haqeeqi |haqiqi |saga |sagay |sage |sagi )?(?:bhaiyon|bhai|bhaee)|(?:full )?brothers?', 'بھائیوں|bhaiyon|brothers'],
       ['sister', '(?:حقیقی |سگی |سگے )?(?:بہنیں|بہنوں|بہن)|(?:haqeeqi |haqiqi |sagi |sagay )?(?:behnen|behnain|behne|behnon|behn|behan|bahan)|(?:full )?sisters?', 'بہنیں|بہنوں|behnen|behnain|behne|behnon|sisters'],
       ['husband', 'شوہر|خاوند|shohar|shauhar|shoher|khawand|khaavind|husband', ''],
+      ['exwife', 'xwifex', ''],
       ['wife', 'بیویاں|بیوی|بیوہ|زوجہ|biwiyan|biwi|bivi|bv|bewa|beva|zoja|zauja|widow|wives|wife', 'بیویاں|biwiyan|wives'],
       ['nana', 'نانا|nana|maternal grandfather', ''],
       ['phuphi', 'پھوپھیوں|پھوپھیاں|پھوپھی|پھپھو|phuphiyan|phuphi|phupho|phuppo|phuphu|paternal aunts?', 'پھوپھیوں|پھوپھیاں|phuphiyan|aunts'],
@@ -2184,6 +2195,11 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     // "والد اور والدہ پہلے فوت" / "father and mother died before": one clause about both, before "and" splits it.
     var PF = 'والد|باپ|ابو|ابا|walid|waalid|baap|bap|abbu|abba|abu|father', PM = 'والدہ|ماں|امی|اماں|walida|waalida|maa|maan|ammi|amma|mother', AND = '\\s+(?:اور|aur|or|and|&)\\s+';
     var PAIR2 = new RegExp(w('(?:' + PF + ')' + AND + '(?:' + PM + ')|(?:' + PM + ')' + AND + '(?:' + PF + ')'), 'giu');
+    // A divorced wife, before or after the word: "mutalqa biwi", "biwi jis ko talaq ho chuki", "ex-wife".
+    // The note under the question says what to choose when the iddat of a revocable talaq was still running.
+    var DIVW = '(?:مطلقہ|طلاق یافتہ|mutall?a?qa|(?:talaa?q|tallaq)[- ]?yafta|divorced|ex)', WIFEW = '(?:بیویاں|بیوی|زوجہ|biwiyan|biwi|bivi|bv|zoja|zauja|wives|wife)';
+    var TALAQ = '(?:جس کو |جسے |جو |jis ko |jisko |jise |jo |who was |was |is |ko |کو )?(?:' + DIVW + '|(?:طلاق|talaa?q|tallaq) (?:ہو چکی|ہو گئی|ہوئی|دے دی|دی|ho chuki|ho gayi|ho gai|hui|de di|di))';
+    var DIVRE = new RegExp(w(DIVW + '[- ]' + WIFEW + '|' + WIFEW + ' ' + TALAQ + '|مطلقہ|mutall?a?qa'), 'giu');
     var STEPRE = [[new RegExp(w(STEPM), 'giu'), ' stepmother '], [new RegExp(w(STEPF), 'giu'), ' stepfather ']];
     // People who are not heirs, or whose share cannot simply be divided: never counted without a word (H-1).
     var NEG = '(?:nahi|nahin|nhi|nahee|نہیں|not)', TAGS = [
@@ -2236,6 +2252,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
       MADHAB.forEach(function (x) { var mm = x[1].exec(t); if (mm && !out.madhab) { out.madhab = x[0]; t = t.replace(mm[0], ' '); } });
 
       STEPRE.forEach(function (x) { t = t.replace(x[0], x[1]); });
+      t = t.replace(DIVRE, ' xwifex ');
       t = t.replace(PAIR2, ' walidain ');
       // "wife is not pregnant", "biwi hamila nahi": nothing to say, and the "not" must not remove the wife.
       TAGS.forEach(function (g) { if (g.no && g.k !== 'adopted') t = t.replace(g.no, ' '); });
@@ -2325,6 +2342,11 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
           if (f.less && !n) return;
           var neg = NO.test(after) || (/^(?:کوئی|koi|no)\b/u.test(before.trim()) && NO.test(after + ' ' + before));
           var died = DIED.test(after), status = 'alive';
+          if (f.rel === 'exwife') {
+            if (neg && !died) return;
+            f.rel = 'wife'; died = neg = false; status = 'divorced';
+            out.notes.push(tr('طلاق یافتہ بیوی صرف شجرے میں دکھائی جائے گی، حصہ نہیں ملے گا۔ رجعی طلاق کی عدت کے دوران وفات ہوئی ہو تو فارم میں "زندہ" چنیں', 'A divorced wife is only shown in the tree and gets no share. If the death came during the iddah of a revocable divorce, choose "Alive" in the form'));
+          }
           if (died) status = AFTER.test(after) ? 'after' : 'before';
           if (neg && !died) { n = 0; status = 'none'; }
           if (!n && status !== 'none') { n = f.plural ? 2 : 1; if (f.plural) out.notes.push(f.word + tr(': تعداد نہیں لکھی، 2 مان لی؛ فارم میں درست کر لیں', ': no number given, so 2 was assumed; correct it in the form')); }
@@ -2398,7 +2420,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
 
   function askSummary(p) {
     var names = EN ? { husband: 'Husband', wife: 'Wife', father: 'Father', mother: 'Mother', son: 'Sons', daughter: 'Daughters', brother: 'Full brothers', sister: 'Full sisters', pbrother: 'Paternal half-brothers', psister: 'Paternal half-sisters', mbrother: 'Maternal half-brothers', msister: 'Maternal half-sisters', dada: 'Paternal grandfather', dadi: 'Paternal grandmother', nana: 'Maternal grandfather', nani: 'Maternal grandmother', chacha: 'Paternal uncles', phuphi: 'Paternal aunts', mamu: 'Maternal uncles', khala: 'Maternal aunts', grandson: "Son's sons", granddaughter: "Son's daughters", dson: "Daughter's sons", ddaughter: "Daughter's daughters", bnephew: "Brother's sons", bniece: "Brother's daughters", snephew: "Sister's sons", sniece: "Sister's daughters" } : { husband: 'شوہر', wife: 'بیوی', father: 'والد', mother: 'والدہ', son: 'بیٹے', daughter: 'بیٹیاں', brother: 'سگے بھائی', sister: 'سگی بہنیں', pbrother: 'باپ شریک بھائی', psister: 'باپ شریک بہنیں', mbrother: 'ماں شریک بھائی', msister: 'ماں شریک بہنیں', dada: 'دادا', dadi: 'دادی', nana: 'نانا', nani: 'نانی', chacha: 'چچا', phuphi: 'پھوپھیاں', mamu: 'ماموں', khala: 'خالائیں', grandson: 'پوتے', granddaughter: 'پوتیاں', dson: 'نواسے', ddaughter: 'نواسیاں', bnephew: 'بھتیجے', bniece: 'بھتیجیاں', snephew: 'بھانجے', sniece: 'بھانجیاں' };
-    var st2 = { alive: '', before: tr(' (پہلے فوت)', ' (died before)'), after: tr(' (بعد میں فوت)', ' (died after)') };
+    var st2 = { alive: '', before: tr(' (پہلے فوت)', ' (died before)'), after: tr(' (بعد میں فوت)', ' (died after)'), divorced: tr(' (طلاق یافتہ)', ' (divorced)') };
     var got = [];
     if (p.sex) got.push(p.sex === 'f' ? tr('متوفیہ: عورت', 'Deceased: woman') : tr('متوفی: مرد', 'Deceased: man'));
     if (p.madhab) got.push(tr('مسلک: ', 'Madhab: ') + MADHABS.filter(function (m) { return m[0] === p.madhab; })[0][1]);
@@ -2406,7 +2428,7 @@ h2.sub { font-family: var(--display); font-weight: 400; font-size: 21px; margin:
     Object.keys(p.counts).forEach(function (k) {
       if (k === 'father' || k === 'mother') return;
       var g = (p.groups && p.groups[k]) || [], mixed = g.some(function (x) { return x[1] !== g[0][1]; });
-      var tail = !p.counts[k] ? '' : mixed ? ' (' + ['alive', 'before', 'after'].map(function (s0) { var n0 = g.filter(function (x) { return x[1] === s0; }).reduce(function (a, x) { return a + x[0]; }, 0); return n0 ? n0 + (s0 === 'alive' ? tr(' زندہ', ' alive') : st2[s0].replace(/[()]/g, '')) : ''; }).filter(Boolean).join(SEP) + ')' : st2[p.status[k]] || '';
+      var tail = !p.counts[k] ? '' : mixed ? ' (' + ['alive', 'before', 'after', 'divorced'].map(function (s0) { var n0 = g.filter(function (x) { return x[1] === s0; }).reduce(function (a, x) { return a + x[0]; }, 0); return n0 ? n0 + (s0 === 'alive' ? tr(' زندہ', ' alive') : st2[s0].replace(/[()]/g, '')) : ''; }).filter(Boolean).join(SEP) + ')' : st2[p.status[k]] || '';
       got.push(names[k] + ': ' + (p.counts[k] || tr('نہیں', 'none')) + tail);
     });
     if (p.kids === 'none') got.push(tr('اولاد: نہیں', 'Children: none'));
