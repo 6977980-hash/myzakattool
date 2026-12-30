@@ -98,7 +98,7 @@ test('F6: debts, mehr and the will come out first, the will capped at a third; d
 test("F7: Ja'fari: the wife gets no land but her share of the buildings' value", async () => {
 	const { ctx, f } = await open('#w=' + enc({ m: 'jafari', a: { cash: { amount: '800000' }, land: { kanal: '1', value: '3000000', build: '1200000' } }, p: [['father', 1, -1, ''], ['mother', 1, -1, ''], ['wife', 0, -1, ''], ['son', 0, -1, ''], ['daughter', 0, -1, '']] }));
 	const r = byName(await rows(f));
-	assert.equal(r['بیوی'][2], '0 کنال 0 مرلہ(0 مرلے)');
+	assert.match(r['بیوی'][2], /^زمین میں حصہ نہیں.*فقہ جعفری/);
 	assert.equal(r['بیوی'][4], 'Rs 1,50,000', '1/8 of 12 lakh');
 	assert.equal(r['بیٹا'][4], '—');
 	assert.equal(await f.isVisible('#a-land-build'), true);
@@ -378,4 +378,30 @@ test('brothers, sisters and others are asked only when they can matter, by madha
 		assert.deepEqual(errors, []);
 		await ctx.close();
 	}
+});
+
+test('an asset chosen but left empty never shows as "0 kanal 0 marla" or "Rs 0"; the note names it', async () => {
+	const p = [['wife', 0, -1, ''], ['son', 0, -1, '']];
+	const zero = /0 کنال 0 مرلہ|0 kanal 0 marla|Rs 0(?!\d)/;
+	for (const m of ['hanafi', 'jafari']) {
+		const { ctx, f, errors } = await open('#w=' + enc({ m, p, a: { land: {}, cash: {} } }));
+		assert.doesNotMatch(await f.textContent('#result'), zero, m);
+		assert.match(await f.textContent('#tree [data-node="p1"]'), /1\/8.*12\.50%/);
+		assert.match(await f.textContent('#emptyNote'), /رقم، زمین کا رقبہ/);
+		assert.match(await f.textContent('#summary'), /جائیدادمقدار نہیں لکھی/);
+		await f.click('#pdf');
+		assert.doesNotMatch(await f.textContent('#report') + await f.textContent('#report1'), zero, 'PDF ' + m);
+		assert.deepEqual(errors, []);
+		await ctx.close();
+	}
+	// With the area typed, a Sunni wife gets her part of it; a Ja'fari wife is told in words why she gets none.
+	const a = { land: { kanal: '8' } };
+	const h = await open('#w=' + enc({ p, a }));
+	assert.match(await h.f.textContent('#tree [data-node="p1"]'), /1 کنال 0 مرلہ/);
+	assert.equal(await h.f.$('#emptyNote'), null);
+	await h.ctx.close();
+	const j = await open('#w=' + enc({ m: 'jafari', p, a }));
+	assert.match(await j.f.textContent('#tree [data-node="p1"]'), /زمین میں حصہ نہیں/);
+	assert.doesNotMatch(await j.f.textContent('#tree [data-node="p1"]'), zero);
+	await j.ctx.close();
 });
