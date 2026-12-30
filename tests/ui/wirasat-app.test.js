@@ -100,7 +100,7 @@ test('phone width: no sideways scroll outside the shajra box', async () => {
 	assert.ok(over <= 1, 'page overflow ' + over + 'px');
 	// A long name for the deceased makes every status option longer; the inputs and the plus and minus buttons stay on screen.
 	await f.fill('#dname', 'چوہدری محمد اسلم خان صاحب ولد چوہدری غلام رسول');
-	await f.click('[data-step^="r-son-"][data-d="1"]'); // the rows are drawn again with the name in their options
+	await f.click('[data-step="w-p3-son"][data-d="1"]'); // the rows are drawn again with the name in their options
 	const out = await f.evaluate(() => {
 		const w = document.documentElement.clientWidth;
 		return [...document.querySelectorAll('.form input, .form select, .form .step button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > w + 1); })
@@ -122,7 +122,7 @@ test('phone width: no sideways scroll outside the shajra box', async () => {
 
 test('adding family members does not move the page, and the frame follows dark mode', async () => {
 	const { page, ctx, errors, f } = await open(390);
-	for (const sel of ['[data-step^="r-wife"][data-d="1"]', '[data-step^="r-son"][data-d="1"]', '[data-step^="r-daughter"][data-d="1"]']) {
+	for (const sel of ['[data-step^="r-wife"][data-d="1"]', '[data-step^="w-"][data-step$="-son"][data-d="1"]', '[data-step^="w-"][data-step$="-daughter"][data-d="1"]']) {
 		const el = f.locator(sel).first();
 		await el.scrollIntoViewIfNeeded();
 		const at = async () => (await page.evaluate(() => document.querySelector('iframe').getBoundingClientRect().top)) + (await f.locator(sel).first().evaluate((e) => e.getBoundingClientRect().top));
